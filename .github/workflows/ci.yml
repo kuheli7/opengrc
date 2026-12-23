@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: opengrc
+          POSTGRES_PASSWORD: opengrc
+          POSTGRES_DB: opengrc
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U opengrc"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      DJANGO_SECRET_KEY: ci-only
+      DATABASE_URL: postgres://opengrc:opengrc@localhost:5432/opengrc
+      # No GROQ_API_KEY here on purpose: CI must never call Groq.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: python manage.py makemigrations --check --dry-run
+      - run: pytest --cov
+      - name: Each app needs at least 70% coverage
+        run: |
+          failed=0
+          for app in accounts config audits evidence issues reports ai demo; do
+            echo "== $app"
+            coverage report --include="$app/*" --fail-under=70 || failed=1
+          done
+          exit $failed
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact

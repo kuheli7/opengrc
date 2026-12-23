@@ -1,0 +1,59 @@
+name: opengrc
+
+x-app: &app
+  build: .
+  image: opengrc-app
+  volumes:
+    - .:/app
+  environment:
+    DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-local-only-not-a-secret}
+    DJANGO_DEBUG: ${DJANGO_DEBUG:-1}
+    DATABASE_URL: ${DATABASE_URL:-postgres://opengrc:opengrc@db:5432/opengrc}
+    EMAIL_HOST: mail
+    GROQ_API_KEY: ${GROQ_API_KEY:-}
+
+services:
+  web:
+    <<: *app
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/accounts/login/')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Runs background jobs (django-q2). Waits for web, which runs the migrations.
+  worker:
+    <<: *app
+    command: python manage.py qcluster
+    depends_on:
+      web:
+        condition: service_healthy
+
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: opengrc
+      POSTGRES_PASSWORD: opengrc
+      POSTGRES_DB: opengrc
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U opengrc"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Local test inbox: open http://localhost:8025 to read the emails.
+  mail:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  db:
