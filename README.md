@@ -6,14 +6,57 @@ Project -> Objectives -> Risks and Controls -> Control Tests (samples with evide
 
 The core app works fully without AI. AI only suggests; a person accepts or edits every output before it is saved.
 
-## Stack
-Python 3.12, Django 5.2, HTMX, Bootstrap 5, PostgreSQL with pgvector, django-q2, Docker Compose.
+**Status:** project setup only. The audit features are not built yet.
 
-## Run
-Coming soon:
+## Run it
+
+You need Docker Desktop.
 
     docker compose up
-    python manage.py seed_demo --seed 42
 
-## Status
-Project skeleton. Work in progress for the Glynac CTF (Dec 2026 cycle).
+In a second terminal, create your login (first time only):
+
+    docker compose exec web python manage.py createsuperuser
+
+- App: http://localhost:8000
+- Admin (add organizations and users): http://localhost:8000/admin/
+- Test inbox for emails: http://localhost:8025
+
+No `.env` file is needed to start. To use the AI features, copy `.env.example` to `.env` and add your Groq key. Never commit `.env`.
+
+## Before you open a PR
+
+Run the same checks as CI:
+
+    docker compose exec web ruff check .
+    docker compose exec web ruff format .
+    docker compose exec web pytest --cov
+
+Each app needs at least 70% test coverage.
+
+## Folders
+
+| Folder | What goes in it |
+|---|---|
+| `accounts/` | Organizations, users, roles, permissions |
+| `config/` | Project types: labels, rating scales, testing rounds, custom fields |
+| `audits/` | Projects, objectives, risks, controls, tests, samples, sign-offs, history, search |
+| `evidence/` | Uploaded files and the 6 CSV checks |
+| `issues/` | Issues, actions, reminders |
+| `reports/` | Word and Excel exports |
+| `ai/` | AI pipeline, the 7 AI features, run log, scorer, `SCORES.md` |
+| `demo/` | `seed_demo` and the made-up company data |
+| `templates/`, `static/` | Shared page layout, Bootstrap, HTMX |
+| `opengrc/` | Django settings and main URLs |
+
+## How we work
+
+1. Branch from `main`, for example `evidence/csv-checks`. Open a PR; the lead reviews and merges.
+2. Stay in your own area. Ask first if you need to change someone else's.
+3. Every model that belongs to an organization extends `OrgModel` (in `accounts/models.py`).
+4. Look records up with `get_object_or_404(Model.objects.for_user(request.user), pk=pk)`, so another organization's record gives "not found".
+5. Adding a package? Pin its version in `requirements.txt` and run `docker compose build`.
+
+## Credits
+
+[Bootstrap](https://getbootstrap.com) (MIT) and [htmx](https://htmx.org) (0BSD) are copied into `static/vendor/`, so the app also works offline.
