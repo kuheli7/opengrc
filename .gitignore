@@ -25,3 +25,6 @@ staticfiles/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Generated demo data (rebuild with seed_demo)
+demo/output/
