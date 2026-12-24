@@ -1,66 +1,119 @@
-from collections import defaultdict  # gives new keys an empty list
-from decimal import Decimal  # exact numbers for money
+from collections import defaultdict
+from datetime import date, timedelta
+from decimal import Decimal
 
 
-def make_flag(check, payment_id, reason):  # builds one flag
-    return {"check": check, "payment_ids": [payment_id], "reason": reason}  # flag
+def make_flag(check, payment_id, reason):
+    return {"check": check, "payment_ids": [payment_id], "reason": reason}
 
 
-def duplicate_payments(rows):  # rows from payments.csv
-    groups = defaultdict(list)  # payments that look the same
-    for row in rows:  # one payment at a time
-        if not row["payment_date"].strip():  # no date means not paid
-            continue  # skip unpaid invoices
-        key = (  # what makes two payments the same
-            row["vendor_id"].strip(),  # vendor
-            row["invoice_number"].strip().upper(),  # invoice, any letter case
-            Decimal(row["amount"]),  # so 500 equals 500.00
-        )  # end of key
-        groups[key].append(row["payment_id"])  # add to its group
-    flags = []  # problems found
-    for (vendor, invoice, amount), ids in groups.items():  # each group
-        if len(ids) > 1:  # more than one is a duplicate
-            reason = f"{invoice} of {amount} paid {len(ids)} times to {vendor}"  # why
-            flags.append(
-                {"check": "duplicate_payment", "payment_ids": ids, "reason": reason}
-            )  # save
-    return flags  # all problems
+def duplicate_payments(rows):
+    groups = defaultdict(list)
+    for row in rows:
+        if not row["payment_date"].strip():
+            continue
+            key = (
+                row["vendor_id"].strip(),
+                row["invoice_number"].strip().upper(),
+                Decimal(row["amount"]),
+            )
+        groups[key].append(row["payment_id"])
+    flags = []
+    for (vendor, invoice, amount), ids in groups.items():
+        if len(ids) > 1:
+            reason = f"{invoice} of {amount} paid {len(ids)} times to {vendor}"
+            flags.append({"check": "duplicate_payment", "payment_ids": ids, "reason": reason})
+    return flags
 
 
-def unknown_vendors(payments, vendors):  # rows from both files
-    known = {v["vendor_id"].strip() for v in vendors}  # valid vendor ids
-    flags = []  # problems found
-    for row in payments:  # one payment at a time
-        vendor = row["vendor_id"].strip()  # vendor on this row
-        if vendor not in known:  # not in the list
-            reason = f"Vendor {vendor} is not in the vendor list"  # why
-            flags.append(make_flag("unknown_vendor", row["payment_id"], reason))  # save
-    return flags  # all problems
+def unknown_vendors(payments, vendors):
+    known = {v["vendor_id"].strip() for v in vendors}
+    flags = []
+    for row in payments:
+        vendor = row["vendor_id"].strip()
+        if vendor not in known:
+            reason = f"Vendor {vendor} is not in the vendor list"
+            flags.append(make_flag("unknown_vendor", row["payment_id"], reason))
+    return flags
 
 
-def same_person(payments):  # entry and approval by one person
-    flags = []  # problems found
-    for row in payments:  # one payment at a time
-        entered = row["entered_by"].strip()  # who entered
-        approved = row["approved_by"].strip()  # who approved
-        if entered and entered == approved:  # filled in and identical
-            reason = f"{entered} both entered and approved this"  # why
-            flags.append(make_flag("same_person", row["payment_id"], reason))  # save
-    return flags  # all problems
+def same_person(payments):
+    flags = []
+    for row in payments:
+        entered = row["entered_by"].strip()
+        approved = row["approved_by"].strip()
+        if entered and entered == approved:
+            reason = f"{entered} both entered and approved this"
+            flags.append(make_flag("same_person", row["payment_id"], reason))
+    return flags
 
 
-def paid_before_approved(payments):  # payment made too early
-    flags = []  # problems found
-    for row in payments:  # one payment at a time
-        paid = row["payment_date"].strip()  # empty if unpaid
-        approved = row["approved_date"].strip()  # empty if not approved
-        if not paid:  # unpaid rows are fine
-            continue  # skip
-        if not approved:  # paid with no approval
-            reason = f"Paid on {paid} with no approval date"  # why
-        elif paid < approved:  # YYYY-MM-DD text compares correctly
-            reason = f"Paid on {paid}, approved later on {approved}"  # why
-        else:  # approved in time
-            continue  # no problem
-        flags.append(make_flag("paid_before_approved", row["payment_id"], reason))  # save
-    return flags  # all problems
+def paid_before_approved(payments):
+    flags = []
+    for row in payments:
+        paid = row["payment_date"].strip()
+        approved = row["approved_date"].strip()
+        if not paid:
+            continue
+        if not approved:
+            reason = f"Paid on {paid} with no approval date"
+        elif paid < approved:
+            reason = f"Paid on {paid}, approved later on {approved}"
+        else:
+            continue
+        flags.append(make_flag("paid_before_approved", row["payment_id"], reason))
+    return flags
+
+
+def split_purchases(payments, limit, window_days=7):
+    limit = Decimal(limit)
+    vendors = defaultdict(list)
+    for row in payments:
+        if Decimal(row["amount"]) < limit:
+            vendors[row["vendor_id"].strip()].append(row)
+
+    flags = []
+    for vendor, rows in vendors.items():
+        rows.sort(key=lambda r: r["invoice_date"])
+        start = 0
+        while start < len(rows):
+            first = date.fromisoformat(rows[start]["invoice_date"])
+            last_day = first + timedelta(days=window_days)
+            group = [r for r in rows[start:] if date.fromisoformat(r["invoice_date"]) <= last_day]
+            invoices = {r["invoice_number"].strip().upper() for r in group}
+            total = sum(Decimal(r["amount"]) for r in group)
+            if len(invoices) > 1 and total > limit:
+                flags.append(
+                    {
+                        "check": "split_purchase",
+                        "payment_ids": [r["payment_id"] for r in group],
+                        "reason": f"{vendor}: {len(group)} bills total {total}",
+                    }
+                )
+                start += len(group)
+            else:
+                start += 1
+    return flags
+
+
+def leavers_with_access(employees, accounts, check_date, grace_days=0):
+    check_day = date.fromisoformat(check_date)
+    exits = {
+        e["employee_id"].strip(): date.fromisoformat(e["exit_date"].strip())
+        for e in employees
+        if e["exit_date"].strip()
+    }
+    flags = []
+    for account in accounts:
+        employee = account["employee_id"].strip()
+        active = account["status"].strip().lower() == "active"
+        if active and employee in exits:
+            if check_day > exits[employee] + timedelta(days=grace_days):
+                flags.append(
+                    {
+                        "check": "leaver_access",
+                        "account_ids": [account["account_id"]],
+                        "reason": f"{employee} left on {exits[employee]}, still active",
+                    }
+                )
+    return flags
