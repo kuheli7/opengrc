@@ -1,12 +1,17 @@
+from datetime import datetime
+
 from django.contrib.auth import authenticate, login, logout
 from django.middleware.csrf import get_token
 from ninja import Router, Schema, Status
 from ninja.errors import HttpError
 from ninja.utils import check_csrf
 
-from .models import User
+from .models import HistoryEntry, User
+from .permissions import require
+from .services import visible
 
 router = Router()
+org_router = Router()
 
 
 class LoginIn(Schema):
@@ -59,3 +64,40 @@ def log_out(request):
 @router.get("/me", response=UserOut)
 def me(request):
     return request.user
+
+
+class PersonOut(Schema):
+    id: int
+    username: str
+    first_name: str
+    last_name: str
+    role: User.Role
+
+
+class HistoryOut(Schema):
+    id: int
+    event: str
+    model: str
+    object_id: int
+    project_id: int | None
+    changes: dict
+    created_at: datetime
+    user: PersonOut
+
+
+@org_router.get("/users", response=list[PersonOut])
+def list_users(request):
+    """The people in your organization, for choosing an owner or tester."""
+    require(request.user, "view", User)
+    people = User.objects.filter(organization_id=request.user.organization_id, is_active=True)
+    return people.order_by("username")
+
+
+@org_router.get("/history", response=list[HistoryOut])
+def list_history(
+    request, project: int | None = None, model: str | None = None, object_id: int | None = None
+):
+    """Who changed what, newest first. Shows up to 200 entries."""
+    wanted = {"project_id": project, "model": model, "object_id": object_id}
+    entries = visible(request.user, HistoryEntry).select_related("user")
+    return entries.filter(**{k: v for k, v in wanted.items() if v is not None})[:200]
