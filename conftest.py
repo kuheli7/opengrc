@@ -47,8 +47,8 @@ def audit(api_as):
     """A small audit, from project to sample, made through the API."""
     admin = api_as("admin")
 
-    def build(api):
-        ids = {"type": api.make("/project-types", name="Financial")["id"]}
+    def build(api, name="Financial", **settings):
+        ids = {"type": api.make("/project-types", name=name, settings=settings)["id"]}
         ids["project"] = api.make("/projects", project_type_id=ids["type"], name="Payables")["id"]
         ids["objective"] = api.make("/objectives", project_id=ids["project"], title="Pay once")[
             "id"

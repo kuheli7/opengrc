@@ -48,7 +48,7 @@ def word(user, project):
 
     report.add_heading(clean(project.name), 0)
     details = {
-        label["project"].one + " type": project.project_type.name,
+        label["project"].one + " type": project.type_name,
         "Status": project.get_status_display(),
         "Dates": " to ".join(str(d) for d in (project.start_date, project.end_date) if d),
     }

@@ -53,6 +53,7 @@ Each app needs at least 70% test coverage.
 
 1. Branch from `main`, for example `evidence/csv-checks`. Open a PR; the lead reviews and merges.
 2. Stay in your own area. Ask first if you need to change someone else's.
-3. Every model that belongs to an organization extends `OrgModel` (in `accounts/models.py`).
-4. Read and save records with `accounts/services.py` (`visible`, `find`, `create`, `update`), never with `Model.objects` directly. It checks the role and organization and records history.
-5. Adding a package? Pin its version in `requirements.txt` and run `docker compose build`.
+3. The audit rules (sign-offs, project settings) are in [docs/rules.md](docs/rules.md).
+4. Every model that belongs to an organization extends `OrgModel` (in `accounts/models.py`).
+5. Read and save records with `accounts/services.py` (`visible`, `find`, `create`, `update`), never with `Model.objects` directly. It checks the role and organization and records history.
+6. Adding a package? Pin its version in `requirements.txt` and run `docker compose build`.

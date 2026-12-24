@@ -46,6 +46,10 @@ class OrgModel(models.Model):
     class Meta:
         abstract = True
 
+    def after_change(self, user, reason):
+        """The service layer calls this after every change. Control tests, samples and
+        evidence use it to cancel the sign-off."""
+
 
 class HistoryEntry(OrgModel):
     """Who changed what, and when. Only services.save adds these, and nothing edits them."""

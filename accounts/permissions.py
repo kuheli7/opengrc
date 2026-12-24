@@ -23,7 +23,8 @@ RULES = {
     "objective": AUDIT_WORK,
     "risk": AUDIT_WORK,
     "control": AUDIT_WORK,
-    "controltest": AUDIT_WORK,
+    "controltest": {**AUDIT_WORK, "sign_off": {Role.ADMIN, Role.PROJECT_MANAGER}},
+    "signoff": {"view": READERS},
     "sample": AUDIT_WORK,
     "issue": AUDIT_WORK,
     "action": {

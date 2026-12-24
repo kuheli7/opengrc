@@ -18,8 +18,7 @@ FIELDS = [
 def full(api_as, audit):
     """The small audit, with labels, custom fields, gaps and two issues."""
     admin = api_as("admin")
-    settings = {"labels": LABELS, "custom_fields": FIELDS}
-    admin.patch(f"/project-types/{audit['type']}", settings=settings)
+    audit = audit["build"](admin, "Custom", labels=LABELS, custom_fields=FIELDS)
     admin.patch(f"/projects/{audit['project']}", custom={"dept": "Finance"})
     admin.patch(f"/risks/{audit['risk']}", custom={"area": "Payments"})
     admin.make("/risks", objective_id=audit["objective"], title="Nobody checks", rating="Low")
