@@ -33,6 +33,8 @@ Read the cookie each time, because it changes at login:
 | 401 | Not logged in | The login page |
 | 403 | Their role cannot do this, or the CSRF header is missing | "You don't have permission" |
 | 404 | Not found, or it belongs to another organization | "Not found" |
-| 422 | A field is wrong. `detail` is a list with `loc` (field) and `msg` | The message next to the field |
+| 422 | A value is wrong. `detail` is a list with `loc` and `msg` | `msg`, next to the field |
+
+For 422, the **last** item of `loc` is the field, for example `["title"]` or `["body", "data", "title"]`. An empty `loc` means the message is about the whole form.
 
 Hiding a button is not security. Django checks every permission again.

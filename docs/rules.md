@@ -14,6 +14,7 @@ Confirmed by our mentor on 24 December 2026. The server enforces all of them.
 - Changing a signed-off test or anything inside it cancels the sign-off: results, conclusions, samples, evidence, and AI suggestions accepted into the test.
 - The old sign-off is kept, with who changed it, when and why. The test then needs a new sign-off.
 - This happens in `accounts/services.py`, after every create, edit and delete. Always save through it, never with `Model.objects` or `.save()`.
+- `create`, `update` and `delete` all do this, so replacing or removing evidence counts too.
 - A new model inside a test, such as evidence, needs this method. A test fails if it is missing:
 
       def after_change(self, user, reason):
@@ -27,4 +28,4 @@ Confirmed by our mentor on 24 December 2026. The server enforces all of them.
 
 ## Tests
 
-All three rules are tested in `audits/tests/test_sign_offs.py`.
+`audits/tests/test_sign_offs.py` tests all three rules, except the evidence part of rule 2. That test comes with the evidence model: adding, replacing and removing evidence must each cancel the sign-off.

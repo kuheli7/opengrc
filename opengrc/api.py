@@ -1,6 +1,6 @@
 """The JSON API that the Next.js app uses. Docs: http://localhost:8000/api/docs"""
 
-from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.exceptions import NON_FIELD_ERRORS, PermissionDenied, ValidationError
 from ninja import NinjaAPI
 from ninja.security import django_auth
 
@@ -16,9 +16,9 @@ def role_not_allowed(request, exc):
 @api.exception_handler(ValidationError)
 def not_valid(request, exc):
     """Same shape as Ninja's own 422 errors, so the frontend handles only one format."""
-    errors = exc.message_dict if hasattr(exc, "error_dict") else {"": exc.messages}
+    errors = exc.message_dict if hasattr(exc, "error_dict") else {NON_FIELD_ERRORS: exc.messages}
     detail = [
-        {"type": "value_error", "loc": [field], "msg": message}
+        {"type": "value_error", "loc": [] if field == NON_FIELD_ERRORS else [field], "msg": message}
         for field, messages in errors.items()
         for message in messages
     ]

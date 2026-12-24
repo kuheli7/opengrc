@@ -1,9 +1,12 @@
 import pytest
 from django.apps import apps
 from django.db import connection, models
+from django.db.models import FileField
+from django.db.models.fields.files import FieldFile
 from django.test.utils import isolate_apps
 
 from accounts.models import Organization, OrgModel, User
+from accounts.services import history_value
 
 pytestmark = pytest.mark.django_db
 
@@ -45,3 +48,9 @@ def test_every_model_with_an_organization_uses_orgmodel():
         fields = [f.name for f in model._meta.get_fields() if isinstance(f, models.ForeignKey)]
         if model._meta.app_label in ours and "organization" in fields:
             assert issubclass(model, OrgModel), f"{model.__name__} should extend OrgModel"
+
+
+def test_history_can_store_the_name_of_a_file():
+    file = FieldFile(None, FileField(), "evidence/invoice.csv")
+    assert history_value(file) == "evidence/invoice.csv"
+    assert history_value(5) == 5

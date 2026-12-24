@@ -36,7 +36,9 @@ def sign(api, ids):
 
 def test_project_manager_signs_off(tested, pm):
     assert sign(pm, tested).status_code == 201
-    assert sign(pm, tested).status_code == 422  # already signed off
+    again = sign(pm, tested)
+    assert again.status_code == 422
+    assert again.json()["detail"][0]["loc"] == []  # about the whole test, not one field
     (row,) = pm.get("/sign-offs", test=tested["test"]).json()
     assert (row["signed_by_id"], row["admin_override"]) == (pm.user.pk, False)
 
