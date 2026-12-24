@@ -12,11 +12,11 @@ def duplicate_payments(rows):
     for row in rows:
         if not row["payment_date"].strip():
             continue
-            key = (
-                row["vendor_id"].strip(),
-                row["invoice_number"].strip().upper(),
-                Decimal(row["amount"]),
-            )
+        key = (
+            row["vendor_id"].strip(),
+            row["invoice_number"].strip().upper(),
+            Decimal(row["amount"]),
+        )
         groups[key].append(row["payment_id"])
     flags = []
     for (vendor, invoice, amount), ids in groups.items():
