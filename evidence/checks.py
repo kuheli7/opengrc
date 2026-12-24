@@ -21,7 +21,9 @@ def duplicate_payments(rows):  # rows from payments.csv
     for (vendor, invoice, amount), ids in groups.items():  # each group
         if len(ids) > 1:  # more than one is a duplicate
             reason = f"{invoice} of {amount} paid {len(ids)} times to {vendor}"  # why
-            flags.append({"check": "duplicate_payment", "payment_ids": ids, "reason": reason})  # save
+            flags.append(
+                {"check": "duplicate_payment", "payment_ids": ids, "reason": reason}
+            )  # save
     return flags  # all problems
 
 
