@@ -39,6 +39,7 @@ def test_good_reply_waits_for_review_and_is_reused():
     second = pipeline.suggest("demo", INPUTS, user, client=None)
     assert first.status == second.status == Suggestion.Status.PENDING
     assert RunLog.objects.filter(cached=True).count() == 1
+    assert first.runs.get().reply
     assert pipeline.review(first, user, accept=True).status == Suggestion.Status.ACCEPTED
     with pytest.raises(ValueError):
         pipeline.review(first, user, accept=True)

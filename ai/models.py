@@ -33,6 +33,9 @@ class Suggestion(OrgModel):
 class RunLog(OrgModel):
     """One row for every AI run."""
 
+    suggestion = models.ForeignKey(
+        Suggestion, models.PROTECT, null=True, blank=True, related_name="runs"
+    )
     feature = models.CharField(max_length=50)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, related_name="+")
     prompt_hash = models.CharField(max_length=64, db_index=True)

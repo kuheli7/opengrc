@@ -71,17 +71,7 @@ def suggest(name, inputs, user, client=call_groq):
         _validate(feature, output, inputs)
     except Exception as exc:  # any failure must leave the app working
         output, error = None, str(exc)
-    RunLog.objects.create(
-        organization_id=org,
-        feature=name,
-        user=user,
-        prompt_hash=digest,
-        reply=reply,
-        ok=not error,
-        cached=bool(old),
-        error=error,
-    )
-    return Suggestion.objects.create(
+    suggestion = Suggestion.objects.create(
         organization_id=org,
         feature=name,
         inputs=inputs,
@@ -90,6 +80,18 @@ def suggest(name, inputs, user, client=call_groq):
         status=Suggestion.Status.FAILED if error else Suggestion.Status.PENDING,
         created_by=user,
     )
+    RunLog.objects.create(
+        organization_id=org,
+        suggestion=suggestion,
+        feature=name,
+        user=user,
+        prompt_hash=digest,
+        reply=reply,
+        ok=not error,
+        cached=bool(old),
+        error=error,
+    )
+    return suggestion
 
 
 def review(suggestion, user, accept, edited=None):
