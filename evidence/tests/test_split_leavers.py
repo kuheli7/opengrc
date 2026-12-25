@@ -26,6 +26,11 @@ class SplitAndLeaverTests(unittest.TestCase):
         rows = [bill(1, "2026-12-01"), bill(2, "2026-12-20")]
         self.assertEqual(split_purchases(rows, "10000"), [])
 
+    def test_later_bill_is_not_missed(self):
+        rows = [bill(1, "2026-12-01"), bill(2, "2026-12-06"), bill(3, "2026-12-10")]
+        flags = split_purchases(rows, "10000")
+        self.assertEqual([f["payment_ids"] for f in flags], [["P1", "P2"], ["P2", "P3"]])
+
     def test_leaver_is_flagged(self):
         flags = leavers_with_access(STAFF, ACCOUNTS, "2026-12-24")
         self.assertEqual(flags[0]["account_ids"], ["A1"])
