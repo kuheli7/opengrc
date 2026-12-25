@@ -28,3 +28,6 @@ Thumbs.db
 
 # Generated demo data (rebuild with seed_demo)
 demo/output/
+
+# Saved AI replies from the scorer
+scorer/cache/
