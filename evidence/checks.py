@@ -75,24 +75,23 @@ def split_purchases(payments, limit, window_days=7):
     flags = []
     for vendor, rows in vendors.items():
         rows.sort(key=lambda r: r["invoice_date"])
-        start = 0
-        while start < len(rows):
+        seen = set()
+        for start in range(len(rows)):
             first = date.fromisoformat(rows[start]["invoice_date"])
             last_day = first + timedelta(days=window_days)
             group = [r for r in rows[start:] if date.fromisoformat(r["invoice_date"]) <= last_day]
+            ids = [r["payment_id"] for r in group]
             invoices = {r["invoice_number"].strip().upper() for r in group}
             total = sum(Decimal(r["amount"]) for r in group)
-            if len(invoices) > 1 and total > limit:
+            if len(invoices) > 1 and total > limit and not set(ids) <= seen:
+                seen.update(ids)
                 flags.append(
                     {
                         "check": "split_purchase",
-                        "payment_ids": [r["payment_id"] for r in group],
+                        "payment_ids": ids,
                         "reason": f"{vendor}: {len(group)} bills total {total}",
                     }
                 )
-                start += len(group)
-            else:
-                start += 1
     return flags
 
 
