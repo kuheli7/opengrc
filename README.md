@@ -18,7 +18,7 @@ In a second terminal, create your login (first time only):
 
     docker compose exec web python manage.py createsuperuser
 
-- App: http://localhost:8000
+- API and its docs: http://localhost:8000/api/docs
 - Admin (add organizations and users): http://localhost:8000/admin/
 - Test inbox for emails: http://localhost:8025
 
@@ -46,8 +46,8 @@ Each app needs at least 70% test coverage.
 | `reports/` | Word and Excel exports |
 | `ai/` | AI pipeline, the 7 AI features, run log, scorer, `SCORES.md` |
 | `demo/` | `seed_demo` and the made-up company data |
-| `templates/`, `static/` | Shared page layout, Bootstrap, HTMX |
-| `opengrc/` | Django settings and main URLs |
+| `frontend/` | The Next.js app (coming soon). How it calls Django: [docs/api.md](docs/api.md) |
+| `opengrc/` | Django settings and the main API file |
 
 ## How we work
 
@@ -56,7 +56,3 @@ Each app needs at least 70% test coverage.
 3. Every model that belongs to an organization extends `OrgModel` (in `accounts/models.py`).
 4. Look records up with `get_object_or_404(Model.objects.for_user(request.user), pk=pk)`, so another organization's record gives "not found".
 5. Adding a package? Pin its version in `requirements.txt` and run `docker compose build`.
-
-## Credits
-
-[Bootstrap](https://getbootstrap.com) (MIT) and [htmx](https://htmx.org) (0BSD) are copied into `static/vendor/`, so the app also works offline.

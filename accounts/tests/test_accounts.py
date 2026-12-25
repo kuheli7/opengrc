@@ -17,20 +17,6 @@ def make_user(username, organization=None, **extra):
     return User.objects.create_user(username, password="pass", organization=organization, **extra)
 
 
-def test_pages_need_a_login(client):
-    response = client.get("/")
-    assert response.status_code == 302
-    assert response.url.startswith("/accounts/login/")
-
-
-def test_user_can_log_in_and_sees_their_organization(client, kestrel):
-    make_user("asha", kestrel)
-    response = client.post(
-        "/accounts/login/", {"username": "asha", "password": "pass"}, follow=True
-    )
-    assert "Kestrel Supply Co." in response.content.decode()
-
-
 def test_new_users_get_the_role_with_the_least_access(kestrel):
     assert make_user("new", kestrel).role == User.Role.VIEWER
 

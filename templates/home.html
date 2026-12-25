@@ -1,5 +1,0 @@
-{% extends "base.html" %}
-{% block content %}
-<p>Logged in as {{ user.username }} ({{ user.get_role_display }}), {{ user.organization|default:"no organization" }}</p>
-<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Log out</button></form>
-{% endblock %}

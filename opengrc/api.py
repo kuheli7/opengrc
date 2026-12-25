@@ -1,0 +1,28 @@
+"""The JSON API that the Next.js app uses. Docs: http://localhost:8000/api/docs"""
+
+from django.core.exceptions import PermissionDenied, ValidationError
+from ninja import NinjaAPI
+from ninja.security import django_auth
+
+# auth=django_auth: every endpoint needs a login unless it says auth=None.
+api = NinjaAPI(title="openGRC API", version="1", auth=django_auth)
+
+
+@api.exception_handler(PermissionDenied)
+def role_not_allowed(request, exc):
+    return api.create_response(request, {"detail": "Your role cannot do this"}, status=403)
+
+
+@api.exception_handler(ValidationError)
+def not_valid(request, exc):
+    """Same shape as Ninja's own 422 errors, so the frontend handles only one format."""
+    errors = exc.message_dict if hasattr(exc, "error_dict") else {"": exc.messages}
+    detail = [
+        {"type": "value_error", "loc": [field], "msg": message}
+        for field, messages in errors.items()
+        for message in messages
+    ]
+    return api.create_response(request, {"detail": detail}, status=422)
+
+
+api.add_router("/auth", "accounts.api.router", tags=["auth"])
