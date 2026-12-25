@@ -66,7 +66,15 @@ def all_tables(user, project):
         ),
         "tests": Table(
             many["test"],
-            [label["control"], "Round", "Tester", "Result", "Conclusion", "Why no issue"],
+            [
+                label["control"],
+                "Round",
+                "Tester",
+                "Result",
+                "Conclusion",
+                "Why no issue",
+                "Sign-off",
+            ],
             [
                 [
                     t.control.title,
@@ -75,8 +83,11 @@ def all_tables(user, project):
                     t.get_result_display(),
                     t.conclusion,
                     t.no_issue_reason,
+                    signed(t),
                 ]
-                for t in records(ControlTest, "control", "tester")
+                for t in records(ControlTest, "control", "tester").prefetch_related(
+                    "sign_offs__signed_by"
+                )
             ],
         ),
         "samples": Table(
@@ -136,6 +147,14 @@ def all_tables(user, project):
 def _worst_first(issues, severities):
     order = {name: place for place, name in enumerate(severities)}
     return sorted(issues, key=lambda issue: -order.get(issue.severity, -1))
+
+
+def signed(test):
+    for sign_off in test.sign_offs.all():
+        if sign_off.invalidated_at is None:
+            override = " (Admin override)" if sign_off.admin_override else ""
+            return f"{person(sign_off.signed_by)}, {sign_off.signed_at:%Y-%m-%d}{override}"
+    return "Not signed off"
 
 
 def person(user):

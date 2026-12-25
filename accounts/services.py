@@ -5,6 +5,8 @@ It checks the role (403), checks the organization (404), and records history.
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import ProtectedError
+from django.db.models.fields.files import FieldFile
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 
@@ -39,6 +41,17 @@ def update(user, model, pk, **values):
     return save(user, locked(user, model, pk), "edited", **values)
 
 
+@transaction.atomic
+def delete(user, model, pk):
+    obj = locked(user, model, pk, "delete")
+    _add_history(user, obj, "deleted", {})
+    obj.after_change(user, f"{obj._meta.verbose_name} deleted")
+    try:
+        obj.delete()
+    except ProtectedError as exc:
+        raise ValidationError("Other records still use this") from exc
+
+
 def save(user, obj, event, **values):
     """Check the values, save them and add a history entry. Call create or update instead,
     unless you already have the record from locked()."""
@@ -51,7 +64,7 @@ def save(user, obj, event, **values):
             links[name] = _same_organization(user, field.related_model, value)
             old[name] = sorted(r.pk for r in getattr(obj, name).all()) if obj.pk else []
             continue
-        old[name] = getattr(obj, field.attname)
+        old[name] = history_value(getattr(obj, field.attname))
         if field.is_relation and value is not None:
             _same_organization(user, field.related_model, [value])
         if obj.pk and field.name in getattr(obj, "FIXED", ()) and value != old[name]:
@@ -66,7 +79,23 @@ def save(user, obj, event, **values):
     for name, records in links.items():
         getattr(obj, name).set(records)
 
-    new = {n: sorted(r.pk for r in links[n]) if n in links else getattr(obj, n) for n in values}
+    new = {
+        n: sorted(r.pk for r in links[n]) if n in links else history_value(getattr(obj, n))
+        for n in values
+    }
+    changes = {n: [old[n], new[n]] for n in values if old[n] != new[n]}
+    _add_history(user, obj, event, changes)
+    if changes:
+        obj.after_change(user, f"{obj._meta.verbose_name} {event}: {', '.join(changes)}")
+    return obj
+
+
+def history_value(value):
+    """The history keeps the name of a file, not the file."""
+    return value.name if isinstance(value, FieldFile) else value
+
+
+def _add_history(user, obj, event, changes):
     project = getattr(obj, "project", None)
     HistoryEntry.objects.create(
         organization_id=user.organization_id,
@@ -75,9 +104,8 @@ def save(user, obj, event, **values):
         model=obj._meta.model_name,
         object_id=obj.pk,
         project_id=project.pk if project else None,
-        changes={n: [old[n], new[n]] for n in values if old[n] != new[n]},
+        changes=changes,
     )
-    return obj
 
 
 def _same_organization(user, model, ids):

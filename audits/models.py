@@ -32,6 +32,9 @@ class Project(OrgModel):
     # The leavers check uses this date instead of today, so its results do not change every day.
     check_date = models.DateField(null=True, blank=True)
     custom = models.JSONField(default=dict, blank=True)
+    # Copied from the project type when the project is created, and never changed after that.
+    type_name = models.CharField(max_length=100, default="", editable=False)
+    own_settings = models.JSONField(default=dict, editable=False)
 
     class Meta:
         ordering = ["id"]
@@ -39,17 +42,22 @@ class Project(OrgModel):
     def __str__(self):
         return self.name
 
+    def save(self, *args, **kwargs):
+        if self._state.adding:
+            self.type_name = self.project_type.name
+            self.own_settings = self.project_type.settings
+        super().save(*args, **kwargs)
+
     @property
     def project(self):
         return self
 
     @property
     def settings(self):
-        """Always read settings from here, not from the project type.
-
-        If each project gets its own copy of the settings, only this method changes.
-        """
-        return ProjectSettings(**self.project_type.settings)
+        """Screens, exports and AI prompts read settings from here, never from the project type.
+        Later changes to the type then only affect new projects."""
+        copied = self.project_type.settings if self._state.adding else self.own_settings
+        return ProjectSettings(**copied)
 
     def clean(self):
         check_custom(self.settings, "project", self.custom)
@@ -161,6 +169,11 @@ class ControlTest(OrgModel):
         if self.result != self.Result.NOT_CONCLUDED and not self.conclusion.strip():
             raise ValidationError({"conclusion": "Write a conclusion for this result"})
 
+    def after_change(self, user, reason):
+        from .services import cancel_sign_off
+
+        cancel_sign_off(user, self, reason)
+
 
 class Sample(OrgModel):
     class Result(models.TextChoices):
@@ -182,6 +195,42 @@ class Sample(OrgModel):
 
     def __str__(self):
         return self.reference
+
+    @property
+    def project(self):
+        return self.test.project
+
+    def after_change(self, user, reason):
+        self.test.after_change(user, reason)
+
+
+class SignOff(OrgModel):
+    """A manager agrees with a finished test. Cancelled sign-offs are kept, never deleted."""
+
+    PROJECT_PATH = "test__control__project"
+
+    test = models.ForeignKey(ControlTest, on_delete=models.PROTECT, related_name="sign_offs")
+    signed_by = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, related_name="+")
+    signed_at = models.DateTimeField(auto_now_add=True)
+    admin_override = models.BooleanField(default=False)
+    invalidated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, models.PROTECT, null=True, blank=True, related_name="+"
+    )
+    invalidated_at = models.DateTimeField(null=True, blank=True)
+    invalidated_reason = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["test"],
+                condition=models.Q(invalidated_at=None),
+                name="one_valid_sign_off_per_test",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.test} signed off by {self.signed_by}"
 
     @property
     def project(self):
