@@ -38,9 +38,9 @@ Each app needs at least 70% test coverage.
 
 | Folder | What goes in it |
 |---|---|
-| `accounts/` | Organizations, users, roles, permissions |
+| `accounts/` | Organizations, users, roles, permissions, history, the service layer |
 | `config/` | Project types: labels, rating scales, testing rounds, custom fields |
-| `audits/` | Projects, objectives, risks, controls, tests, samples, sign-offs, history, search |
+| `audits/` | Projects, objectives, risks, controls, tests, samples, sign-offs, search |
 | `evidence/` | Uploaded files and the 6 CSV checks |
 | `issues/` | Issues, actions, reminders |
 | `reports/` | Word and Excel exports |
@@ -54,5 +54,5 @@ Each app needs at least 70% test coverage.
 1. Branch from `main`, for example `evidence/csv-checks`. Open a PR; the lead reviews and merges.
 2. Stay in your own area. Ask first if you need to change someone else's.
 3. Every model that belongs to an organization extends `OrgModel` (in `accounts/models.py`).
-4. Look records up with `get_object_or_404(Model.objects.for_user(request.user), pk=pk)`, so another organization's record gives "not found".
+4. Read and save records with `accounts/services.py` (`visible`, `find`, `create`, `update`), never with `Model.objects` directly. It checks the role and organization and records history.
 5. Adding a package? Pin its version in `requirements.txt` and run `docker compose build`.

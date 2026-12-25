@@ -26,3 +26,6 @@ def not_valid(request, exc):
 
 
 api.add_router("/auth", "accounts.api.router", tags=["auth"])
+api.add_router("", "accounts.api.org_router", tags=["organization"])
+api.add_router("", "config.api.router")
+api.add_router("", "audits.api.router")

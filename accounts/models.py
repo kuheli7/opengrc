@@ -1,4 +1,5 @@
 from django.contrib.auth.models import AbstractUser
+from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models
 
 
@@ -34,10 +35,8 @@ class OrgQuerySet(models.QuerySet):
 class OrgModel(models.Model):
     """Base for every record that belongs to one organization.
 
-    In views, always look records up like this, so that another
-    organization's record gives "not found" (404):
-
-        get_object_or_404(Project.objects.for_user(request.user), pk=pk)
+    Read and change these through accounts/services.py, which checks the role
+    and the organization, and records history.
     """
 
     organization = models.ForeignKey(Organization, on_delete=models.PROTECT, related_name="+")
@@ -46,3 +45,23 @@ class OrgModel(models.Model):
 
     class Meta:
         abstract = True
+
+
+class HistoryEntry(OrgModel):
+    """Who changed what, and when. Only services.save adds these, and nothing edits them."""
+
+    user = models.ForeignKey(User, on_delete=models.PROTECT, related_name="+")
+    event = models.CharField(max_length=50)
+    model = models.CharField(max_length=50)
+    object_id = models.PositiveBigIntegerField()
+    project_id = models.PositiveBigIntegerField(null=True, db_index=True)
+    # {"field": [old value, new value]}
+    changes = models.JSONField(default=dict, encoder=DjangoJSONEncoder)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-id"]
+        indexes = [models.Index(fields=["model", "object_id"])]
+
+    def __str__(self):
+        return f"{self.model} {self.object_id} {self.event}"
