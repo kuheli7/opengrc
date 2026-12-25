@@ -52,14 +52,19 @@ def _validate(feature, output, inputs):
     feature.check(output, inputs)
 
 
+def build_messages(name, inputs):
+    """The exact prompt, shared by the app and the scorer."""
+    return [
+        {"role": "system", "content": f"{FEATURES[name].prompt}\n{DATA_RULE}"},
+        {"role": "user", "content": json.dumps(inputs, sort_keys=True)},
+    ]
+
+
 def suggest(name, inputs, user, client=call_groq):
     """Ask the AI and return a Suggestion: pending, or failed with the reason."""
     _require_role(user)
     feature = FEATURES[name]
-    messages = [
-        {"role": "system", "content": f"{feature.prompt}\n{DATA_RULE}"},
-        {"role": "user", "content": json.dumps(inputs, sort_keys=True)},
-    ]
+    messages = build_messages(name, inputs)
     digest = hashlib.sha256(json.dumps([MODEL, messages]).encode()).hexdigest()
     org = user.organization_id
     # Reuse an earlier good reply, to save the daily Groq limit.
