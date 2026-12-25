@@ -25,6 +25,12 @@ RULES = {
     "control": AUDIT_WORK,
     "controltest": AUDIT_WORK,
     "sample": AUDIT_WORK,
+    "issue": AUDIT_WORK,
+    "action": {
+        **AUDIT_WORK,
+        "submit": EDITORS,
+        "review": {Role.ADMIN, Role.PROJECT_MANAGER},
+    },
     "user": {"view": READERS},
     "historyentry": {"view": READERS},
 }
