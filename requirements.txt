@@ -4,3 +4,5 @@ django-q2==1.11.1
 psycopg[binary]==3.3.10
 pgvector==0.5.1
 dj-database-url==3.2.0
+openpyxl==3.1.5
+python-docx==1.2.0
