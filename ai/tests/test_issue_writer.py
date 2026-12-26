@@ -26,8 +26,18 @@ def read(name):
     return [json.loads(line) for line in (FOLDER / name).read_text().splitlines()]
 
 
-def test_good_reply_passes():
-    check_output(reply(), INPUTS)
+@pytest.mark.parametrize(
+    "condition",
+    [
+        "1 of 2 samples failed: P0012 was paid 12,500 twice.",
+        "One of the two tested samples failed.",
+        "2 of the 3 samples could be tested.",
+        "One of the three samples was not tested.",
+        "One of the four payments was late.",
+    ],
+)
+def test_good_replies_pass(condition):
+    check_output(reply(condition=condition), INPUTS)
 
 
 @pytest.mark.parametrize(
@@ -39,12 +49,28 @@ def test_good_reply_passes():
         {"cause": " "},
         {"effect": "The company lost 99000."},
         {"condition": "2 of 2 samples failed."},
+        {"condition": "Two of the two samples failed."},
+        {"condition": "Three of the four samples failed."},
         {"extra": "x"},
     ],
 )
 def test_bad_replies_fail(bad):
     with pytest.raises(ValueError):
         check_output(reply(**bad), INPUTS)
+
+
+def test_the_passed_count_is_allowed_in_every_case():
+    for case in read("cases.jsonl"):
+        counts = count_samples(case["samples"])
+        tested, passed = counts["tested"], counts["tested"] - counts["exceptions"]
+        text = f"{passed} of the {tested} samples passed."
+        check_output(reply(condition=text, severity=case["severities"][0], **counts), case)
+
+
+def test_an_apostrophe_does_not_add_a_number():
+    inputs = INPUTS | {"conclusion": "The vendor\u2019s invoice was paid twice"}
+    with pytest.raises(ValueError):
+        check_output(reply(effect="The company lost 2019."), inputs)
 
 
 def test_answers_match_the_cases():

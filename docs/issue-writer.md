@@ -25,8 +25,11 @@ A draft is refused if:
 
 - a part is missing or empty
 - the severity is not one of the project's levels
-- the number of samples tested or failed is wrong, also in a sentence like "2 of 5 samples"
-- it contains a number that is not in the test
+- the number of samples tested or failed is wrong
+- a phrase like "2 of 5" or "two of the five samples" does not match the samples
+- it contains a number, written in digits, that is not in the test
+
+The code cannot check every possible sentence, so a person still reads the draft before accepting it.
 
 Notes and conclusions are treated as data, never as instructions.
 
