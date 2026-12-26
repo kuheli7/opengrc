@@ -26,6 +26,7 @@ RULES = {
     "controltest": {**AUDIT_WORK, "sign_off": {Role.ADMIN, Role.PROJECT_MANAGER}},
     "signoff": {"view": READERS},
     "sample": AUDIT_WORK,
+    "evidence": {**AUDIT_WORK, "delete": EDITORS},
     "issue": AUDIT_WORK,
     "action": {
         **AUDIT_WORK,
