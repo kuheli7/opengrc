@@ -9,6 +9,7 @@ x-app: &app
     DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-local-only-not-a-secret}
     DJANGO_DEBUG: ${DJANGO_DEBUG:-1}
     DATABASE_URL: ${DATABASE_URL:-postgres://opengrc:opengrc@db:5432/opengrc}
+    DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,web}
     EMAIL_HOST: mail
     GROQ_API_KEY: ${GROQ_API_KEY:-}
 
@@ -26,6 +27,16 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+
+  # The Next.js app: http://localhost:3000
+  frontend:
+    build: ./frontend
+    image: opengrc-frontend
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      web:
+        condition: service_healthy
 
   # Runs background jobs (django-q2). Waits for web, which runs the migrations.
   worker:

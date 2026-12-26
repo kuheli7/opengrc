@@ -4,13 +4,7 @@ All endpoints, with their fields, are listed at http://localhost:8000/api/docs w
 
 ## 1. Send `/api` calls to Django
 
-In `frontend/next.config`:
-
-    async rewrites() {
-      return [{ source: "/api/:path*", destination: "http://localhost:8000/api/:path*" }];
-    }
-
-Then call `/api/...` from the browser as if it were part of the Next.js app. The login cookie works by itself, so do not store tokens in `localStorage`.
+This is already set up in `frontend/next.config.mjs`. Call `/api/...` from the browser as if it were part of the Next.js app. The login cookie works by itself, so do not store tokens in `localStorage`.
 
 ## 2. Log in
 

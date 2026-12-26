@@ -6,7 +6,7 @@ Project -> Objectives -> Risks and Controls -> Control Tests (samples with evide
 
 The core app works fully without AI. AI only suggests; a person accepts or edits every output before it is saved.
 
-**Status:** project setup only. The audit features are not built yet.
+**Status:** the backend API is ready. The screens and the AI features are being built.
 
 ## Run it
 
@@ -18,9 +18,12 @@ In a second terminal, create your login (first time only):
 
     docker compose exec web python manage.py createsuperuser
 
+- App: http://localhost:3000
 - API and its docs: http://localhost:8000/api/docs
 - Admin (add organizations and users): http://localhost:8000/admin/
 - Test inbox for emails: http://localhost:8025
+
+After you pull new code, run `docker compose up --build`.
 
 No `.env` file is needed to start. To use the AI features, copy `.env.example` to `.env` and add your Groq key. Never commit `.env`.
 
@@ -34,6 +37,16 @@ Run the same checks as CI:
 
 Each app needs at least 70% test coverage.
 
+## Working on the screens
+
+You need Node 22. Keep Django running with `docker compose up web`, then in a second terminal:
+
+    cd frontend
+    npm install
+    npm run dev
+
+Open http://localhost:3000. The page updates when you save a file. If the port is taken, stop the Docker version with `docker compose stop frontend`. Before a PR, run `npm run lint` and `npm run build`.
+
 ## Folders
 
 | Folder | What goes in it |
@@ -46,7 +59,7 @@ Each app needs at least 70% test coverage.
 | `reports/` | Word and Excel exports |
 | `ai/` | AI pipeline, the 7 AI features, run log, scorer, `SCORES.md` |
 | `demo/` | `seed_demo` and the made-up company data |
-| `frontend/` | The Next.js app (coming soon). How it calls Django: [docs/api.md](docs/api.md) |
+| `frontend/` | The Next.js app. How it calls Django: [docs/api.md](docs/api.md) |
 | `opengrc/` | Django settings and the main API file |
 
 ## How we work

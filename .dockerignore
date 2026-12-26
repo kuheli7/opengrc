@@ -2,6 +2,7 @@
 .env
 .venv
 media
+frontend
 __pycache__
 .pytest_cache
 .ruff_cache
