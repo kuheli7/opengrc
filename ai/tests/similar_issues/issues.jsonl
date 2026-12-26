@@ -1,0 +1,15 @@
+{"id": "I001", "title": "Duplicate payment to supplier", "condition": "The same invoice was paid twice."}
+{"id": "I002", "title": "Self-approval of invoices", "condition": "The person who entered an invoice also approved it."}
+{"id": "I003", "title": "Payment before approval", "condition": "Money was released before the manager approved."}
+{"id": "I004", "title": "Purchases split to avoid limit", "condition": "One order was broken into smaller ones below the approval limit."}
+{"id": "I005", "title": "Leaver access not removed", "condition": "Former employees still had active accounts."}
+{"id": "I006", "title": "Unapproved vendor paid", "condition": "A supplier missing from the vendor list received payment."}
+{"id": "I007", "title": "Bank reconciliation not reviewed", "condition": "No reviewer signed the monthly reconciliation."}
+{"id": "I008", "title": "Backups never restored", "condition": "Backup restore tests were not performed."}
+{"id": "I009", "title": "Stock count differences", "condition": "Physical inventory did not match the system."}
+{"id": "I010", "title": "Purchase without purchase order", "condition": "Goods were bought with no purchase order raised."}
+{"id": "I011", "title": "Goods not received before payment", "condition": "Invoices were paid with no delivery note."}
+{"id": "I012", "title": "Weak password settings", "condition": "System allowed short passwords with no expiry."}
+{"id": "I013", "title": "Expense claims without receipts", "condition": "Staff were reimbursed without supporting receipts."}
+{"id": "I014", "title": "Contract expired but still paid", "condition": "Payments continued after the agreement ended."}
+{"id": "I015", "title": "Access review missed", "condition": "The quarterly user access review was not done."}
