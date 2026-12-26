@@ -1,6 +1,7 @@
-"""Report summary writer format. The prompt comes after the test cases are agreed.
+"""Writes the first draft of the summary at the top of the audit report.
 
-Input:  {"project", "objectives": [text, ...], "today", "severities": [lowest, ..., highest],
+Input:  {"labels": {"objective", "control", "test", "issue", "action"}, each with "one" and "many",
+         "project", "objectives": [text, ...], "today", "severities": [lowest, ..., highest],
          "tests":   [{"reference", "control", "round", "result"}, ...],
          "issues":  [{"reference", "title", "severity", "status", "effect"}, ...],
          "actions": [{"reference", "issue", "title", "due", "status"}, ...],
@@ -14,7 +15,31 @@ It points to a record with its reference, such as [I1].
 import re
 
 from ai.issue_writer import WORDS
+from ai.pipeline import register
 
+PROMPT = (
+    "You write the summary at the top of an audit report, for a manager who reads nothing else. "
+    "Return JSON with exactly three keys: overview, main_issues and next_steps. Each is a text "
+    "of one to four short sentences in plain words. "
+    "labels gives the project's own words for things: use them instead of objective, control, "
+    "test, issue and action. "
+    "Never write a number yourself, in digits or in words. This includes one, zero and dates. "
+    "Write a, no or several instead. To give a count, write the name of a fact in curly "
+    "brackets, such as {tests_failed}, and the code puts the number in. Use only names that are "
+    "in facts. Read the value of the fact to choose between singular and plural, and leave out "
+    "facts that are 0. Facts about tests count the tests of all rounds, not the controls. "
+    "A fact that ends in _open counts only what is still open: use it for the situation today. "
+    "To point to a record, write its reference in square brackets, such as [T3]. Use only "
+    "references that are in tests, issues or actions. "
+    "overview: start with the main message, which is how well the controls work. If tests are "
+    "not finished, say that it is too early to be sure. "
+    "main_issues: what the most serious open issues are and why they matter. Name the reference "
+    "of every open issue at the highest severity that still has an open issue. severities goes "
+    "from the lowest level to the highest. Never describe a closed issue as open. If no issue "
+    "is open, say so. "
+    "next_steps: what still has to be done, with the references of the actions. An action is "
+    "late if its status is open and due is before today. Say so when an open issue has no action."
+)
 PARTS = ("overview", "main_issues", "next_steps")
 PLACEHOLDER = re.compile(r"\{([^{}]*)\}")
 REFERENCE = re.compile(r"\[([^\[\]]*)\]")
@@ -100,3 +125,6 @@ def check_output(output, inputs):
 def fill(text, facts):
     """Puts the real counts into a checked text."""
     return PLACEHOLDER.sub(lambda match: str(facts[match.group(1)]), text)
+
+
+register("report_summary", PROMPT, check_output)

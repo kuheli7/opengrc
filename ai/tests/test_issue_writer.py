@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from ai.issue_writer import PARTS, check_output, count_samples
+from ai.pipeline import build_messages
 
 FOLDER = Path(__file__).parent / "issue_writer"
 INPUTS = {
@@ -73,6 +74,12 @@ def test_an_apostrophe_does_not_add_a_number():
         check_output(reply(effect="The company lost 2019."), inputs)
 
 
+def test_the_prompt_names_every_part():
+    system, _ = build_messages("issue_writer", INPUTS)
+    for part in (*PARTS, "severity", "tested", "exceptions"):
+        assert f"{part}: " in system["content"]
+
+
 def test_answers_match_the_cases():
     for case, answer in zip(read("cases.jsonl"), read("answers.jsonl"), strict=True):
         assert case["id"] == answer["id"]
@@ -80,3 +87,4 @@ def test_answers_match_the_cases():
         counts = count_samples(case["samples"])
         assert counts == {"tested": answer["tested"], "exceptions": answer["exceptions"]}
         assert counts["exceptions"] > 0
+        assert set(case["labels"]) == {"control", "test", "sample", "issue"}

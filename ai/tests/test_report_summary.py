@@ -3,7 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from ai.report_summary import NUMBER, check_output, count_facts, fill, most_serious
+from ai.pipeline import build_messages
+from ai.report_summary import NUMBER, PARTS, check_output, count_facts, fill, most_serious
 
 FOLDER = Path(__file__).parent / "report_summary"
 
@@ -109,11 +110,18 @@ def test_a_copied_title_may_have_a_number():
         check_output(reply(main_issues="13 people share a password [I1]."), inputs)
 
 
+def test_the_prompt_names_every_part():
+    system, _ = build_messages("report_summary", INPUTS)
+    for part in PARTS:
+        assert f"{part}: " in system["content"]
+
+
 def test_answers_match_the_cases():
     for case, answer in zip(read("cases.jsonl"), read("answers.jsonl"), strict=True):
         assert case["id"] == answer["id"]
         assert case["facts"] == count_facts(case)
         assert set(answer["must_cite"]) == most_serious(case)
+        assert set(case["labels"]) == {"objective", "control", "test", "issue", "action"}
         assert answer["message"] and not NUMBER.search(answer["message"])
         assert {issue["severity"] for issue in case["issues"]} <= set(case["severities"])
         assert {a["issue"] for a in case["actions"]} <= {i["reference"] for i in case["issues"]}
