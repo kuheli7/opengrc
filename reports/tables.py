@@ -9,6 +9,13 @@ from accounts.services import visible
 from audits.models import Control, ControlTest, Risk, Sample
 from issues.models import Action, Issue
 
+LETTERS = {ControlTest: "T", Issue: "I", Action: "A"}
+
+
+def ref(record):
+    """A short name such as I12, so the summary can point to a record. It never changes."""
+    return f"{LETTERS[type(record)]}{record.pk}"
+
 
 class Table(NamedTuple):
     title: str
@@ -67,6 +74,7 @@ def all_tables(user, project):
         "tests": Table(
             many["test"],
             [
+                "Ref",
                 label["control"],
                 "Round",
                 "Tester",
@@ -77,6 +85,7 @@ def all_tables(user, project):
             ],
             [
                 [
+                    ref(t),
                     t.control.title,
                     t.round,
                     person(t.tester),
@@ -108,6 +117,7 @@ def all_tables(user, project):
         "issues": Table(
             many["issue"],
             [
+                "Ref",
                 label["issue"],
                 "Severity",
                 "Status",
@@ -120,6 +130,7 @@ def all_tables(user, project):
             ],
             [
                 [
+                    ref(i),
                     i.title,
                     i.severity,
                     i.get_status_display(),
@@ -135,9 +146,16 @@ def all_tables(user, project):
         ),
         "actions": Table(
             many["action"],
-            [label["issue"], label["action"], "Owner", "Due", "Status"],
+            ["Ref", label["issue"], label["action"], "Owner", "Due", "Status"],
             [
-                [a.issue.title, a.title, person(a.owner), a.due_date, a.get_status_display()]
+                [
+                    ref(a),
+                    a.issue.title,
+                    a.title,
+                    person(a.owner),
+                    a.due_date,
+                    a.get_status_display(),
+                ]
                 for a in records(Action, "issue", "owner")
             ],
         ),
