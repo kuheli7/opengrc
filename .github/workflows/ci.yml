@@ -63,6 +63,26 @@ jobs:
       - run: npm run lint
       - run: npm run build
 
+  # The whole app has to start with one command, and the frontend has to reach Django.
+  whole-app:
+    runs-on: ubuntu-latest
+    env:
+      APP: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build --wait
+      - name: Open the app and log in through the frontend
+        run: |
+          curl -fsS --retry 10 --retry-all-errors -o /dev/null $APP/
+          docker compose exec -T web python manage.py shell -c "from accounts.models import User; User.objects.create_superuser('ci', password='ci-only')"
+          token=$(curl -fsS -c cookies $APP/api/auth/csrf | jq -r .csrf_token)
+          curl -fsS -b cookies -c cookies $APP/api/auth/login \
+            -H "Origin: $APP" -H "X-CSRFToken: $token" -H "Content-Type: application/json" \
+            -d '{"username": "ci", "password": "ci-only"}'
+          curl -fsS -b cookies $APP/api/auth/me
+      - if: failure()
+        run: docker compose logs --tail 60
+
   secrets:
     runs-on: ubuntu-latest
     steps:
