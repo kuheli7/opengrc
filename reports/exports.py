@@ -59,6 +59,20 @@ def word(user, project):
     if project.description:
         report.add_paragraph(clean(project.description))
 
+    summary = {
+        "Overview": project.summary_overview,
+        f"Main {label['issue'].many.lower()}": project.summary_main_issues,
+        "Next steps": project.summary_next_steps,
+    }
+    if any(text.strip() for text in summary.values()):
+        report.add_heading("Summary", 1)
+    for title, text in summary.items():
+        if text.strip():
+            report.add_heading(clean(title), 2)
+            for paragraph in clean(text).split("\n"):
+                if paragraph.strip():
+                    report.add_paragraph(paragraph.strip())
+
     report.add_heading(clean(label["objective"].many), 1)
     for objective in project.objectives.all():
         report.add_paragraph(clean(objective.title), style="List Bullet")
@@ -70,9 +84,9 @@ def word(user, project):
     report.add_heading(clean(issues.title), 1)
     if not issues.rows:
         report.add_paragraph("None")
-    for title, *values in issues.rows:
-        report.add_heading(clean(title), 2)
-        _facts(report, dict(zip(issues.headings[1:], values, strict=True)))
+    for ref, title, *values in issues.rows:
+        report.add_heading(clean(f"{ref} {title}"), 2)
+        _facts(report, dict(zip(issues.headings[2:], values, strict=True)))
 
     _table(report, tables["actions"])
     return _bytes(report)

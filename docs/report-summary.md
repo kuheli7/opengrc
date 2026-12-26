@@ -47,4 +47,6 @@ Pass mark: all numbers and references correct, and 4 out of 5 for readability. I
 
 ## Without AI
 
-A person writes the summary by hand.
+An Admin or a Project Manager types the summary into the project (`summary_overview`, `summary_main_issues` and `summary_next_steps`). It is shown at the top of the Word report, and empty parts are left out.
+
+The report shows the reference of every test, issue and action, such as `I12`, so a reader can find what the summary points to. It is the record's ID, so it never changes.

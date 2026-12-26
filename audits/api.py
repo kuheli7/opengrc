@@ -20,6 +20,9 @@ class ProjectIn(Schema):
     start_date: date | None = None
     end_date: date | None = None
     check_date: date | None = None
+    summary_overview: str = ""
+    summary_main_issues: str = ""
+    summary_next_steps: str = ""
     custom: dict = {}
 
 

@@ -1,3 +1,4 @@
+import re
 from io import BytesIO
 
 import pytest
@@ -50,7 +51,7 @@ def test_excel(api_as, full):
     assert (rows[2][1], rows[2][4]) == ("Nobody checks", "No control")
     assert (rows[3][1], rows[3][4]) == ("No threat", "Spare control")
 
-    worst = book["Findings open"]["A2"]
+    worst = book["Findings open"]["B2"]
     assert (worst.value, worst.data_type) == ("=1+1", "s")  # text, not a formula
     assert book["Samples"]["C2"].value == "P0001"
 
@@ -61,10 +62,45 @@ def test_word(api_as, full):
     text = [p.text for p in report.paragraphs]
     assert text[0] == "Payables"
     assert "Department: Finance" in text
-    assert text.index("=1+1") < text.index("Small one")
+    findings = [line.split(" ", 1)[1] for line in text if re.match(r"I\d+ ", line)]
+    assert findings == ["=1+1", "Small one"]
+    assert "Summary" not in text  # nobody wrote one yet
     assert "Cause: ab" in text
     assert report.tables[0].rows[0].cells[1].text == "Threat"
-    assert report.tables[2].rows[1].cells[1].text == "Fix it"
+    assert report.tables[2].rows[1].cells[2].text == "Fix it"
+
+
+def test_summary_is_in_the_report(api_as, full):
+    manager = api_as("project_manager")
+    issue = manager.get("/issues", project=full).json()[0]
+    response = manager.patch(
+        f"/projects/{full}",
+        summary_overview="Most controls work.\n\nTwo do not.",
+        summary_main_issues=f"The worst one is still open [I{issue['id']}].",
+    )
+    assert response.status_code == 200
+    report = Document(BytesIO(manager.get(f"/projects/{full}/export.docx").content))
+    text = [p.text for p in report.paragraphs]
+    start = text.index("Summary")
+    assert text[start : start + 6] == [
+        "Summary",
+        "Overview",
+        "Most controls work.",
+        "Two do not.",
+        "Main findings/open",
+        f"The worst one is still open [I{issue['id']}].",
+    ]
+    assert start < text.index("Objectives")
+    assert "Next steps" not in text  # empty parts are left out
+    assert f"I{issue['id']} {issue['title']}" in text  # the reference can be found
+
+
+def test_only_managers_write_the_summary(api_as, full):
+    for role in ("auditor", "viewer", "business_user"):
+        response = api_as(role).patch(f"/projects/{full}", summary_overview="Changed")
+        assert response.status_code == 403
+    other = api_as("admin", "Second Org").patch(f"/projects/{full}", summary_overview="Changed")
+    assert other.status_code == 404
 
 
 def test_empty_project(api_as, audit):

@@ -31,6 +31,10 @@ class Project(OrgModel):
     end_date = models.DateField(null=True, blank=True)
     # The leavers check uses this date instead of today, so its results do not change every day.
     check_date = models.DateField(null=True, blank=True)
+    # The summary at the top of the report. A person writes it, or accepts an AI draft.
+    summary_overview = models.TextField(blank=True, help_text="How the audit went")
+    summary_main_issues = models.TextField(blank=True, help_text="The most serious open issues")
+    summary_next_steps = models.TextField(blank=True, help_text="What still has to be done")
     custom = models.JSONField(default=dict, blank=True)
     # Copied from the project type when the project is created, and never changed after that.
     type_name = models.CharField(max_length=100, default="", editable=False)

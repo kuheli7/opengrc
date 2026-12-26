@@ -28,4 +28,4 @@ Confirmed by our mentor on 24 December 2026. The server enforces all of them.
 
 ## Tests
 
-`audits/tests/test_sign_offs.py` tests all three rules, except the evidence part of rule 2. That test comes with the evidence model: adding, replacing and removing evidence must each cancel the sign-off.
+`audits/tests/test_sign_offs.py` tests all three rules. `evidence/tests/test_evidence_sign_off.py` tests that adding, replacing and removing evidence each cancel the sign-off.
