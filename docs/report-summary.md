@@ -21,6 +21,8 @@ It writes a placeholder, and our code puts in the real count:
     {tests_failed} of {tests_finished} finished tests failed.
     2 of 6 finished tests failed.
 
+Each severity level has two counts: all issues (`{severity_High}`) and only the open ones (`{severity_High_open}`). Test counts cover every round, so a control that was tested twice counts as two tests.
+
 It points to a record with its reference, such as `[I1]` for an issue, `[A2]` for an action or `[T3]` for a test.
 
 ## Checks done by code
@@ -28,7 +30,8 @@ It points to a record with its reference, such as `[I1]` for an issue, `[A2]` fo
 A draft is refused if:
 
 - a part is missing or empty
-- it contains a number the AI wrote itself, in digits or in words up to twenty
+- it contains a number the AI wrote itself, in digits or in words up to twenty. A name copied word for word, such as "Payables 2026", may keep its number
+- a bracket is not closed
 - it uses a fact or a reference that does not exist
 - it leaves out an open issue at the highest severity level that is still open
 

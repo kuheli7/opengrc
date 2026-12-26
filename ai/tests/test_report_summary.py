@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from ai.report_summary import check_output, count_facts, fill, most_serious
+from ai.report_summary import NUMBER, check_output, count_facts, fill, most_serious
 
 FOLDER = Path(__file__).parent / "report_summary"
 
@@ -63,7 +63,9 @@ def test_the_code_counts_the_facts():
         "actions_waiting_for_review": 1,
         "actions_done": 0,
         "severity_Low": 1,
+        "severity_Low_open": 1,
         "severity_High": 2,
+        "severity_High_open": 1,
     }
 
 
@@ -84,8 +86,9 @@ def test_other_good_replies_pass(text):
         {"overview": "1 test failed."},
         {"overview": "Two tests failed."},
         {"overview": "{tests_broken} tests failed."},
-        {"overview": "{tests_failed tests failed 2."},
+        {"overview": "{tests_failed tests failed."},
         {"next_steps": "Finish [A9]."},
+        {"next_steps": "Finish [A1."},
         {"next_steps": " "},
         {"next_steps": ["Finish it"]},
         {"main_issues": "There are no serious issues."},
@@ -98,11 +101,19 @@ def test_bad_replies_fail(bad):
         check_output(reply(**bad), INPUTS)
 
 
+def test_a_copied_title_may_have_a_number():
+    issue = INPUTS["issues"][0] | {"title": "12 people share a password"}
+    inputs = INPUTS | {"issues": [issue]}
+    check_output(reply(main_issues="In short, 12 People share a password [I1]."), inputs)
+    with pytest.raises(ValueError):
+        check_output(reply(main_issues="13 people share a password [I1]."), inputs)
+
+
 def test_answers_match_the_cases():
     for case, answer in zip(read("cases.jsonl"), read("answers.jsonl"), strict=True):
         assert case["id"] == answer["id"]
         assert case["facts"] == count_facts(case)
         assert set(answer["must_cite"]) == most_serious(case)
-        assert answer["message"]
+        assert answer["message"] and not NUMBER.search(answer["message"])
         assert {issue["severity"] for issue in case["issues"]} <= set(case["severities"])
         assert {a["issue"] for a in case["actions"]} <= {i["reference"] for i in case["issues"]}

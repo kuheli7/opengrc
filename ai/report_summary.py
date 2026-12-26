@@ -46,12 +46,23 @@ def count_facts(inputs):
     }
     # The levels come from the project, so they can have any name.
     for level in inputs["severities"]:
-        facts[f"severity_{level}"] = count("issues", "severity", level)
+        statuses = [i["status"] for i in inputs["issues"] if i["severity"] == level]
+        facts[f"severity_{level}"] = len(statuses)
+        facts[f"severity_{level}_open"] = statuses.count("open")
     return facts
 
 
 def references(text):
     return {name.strip() for group in REFERENCE.findall(text) for name in group.split(",")}
+
+
+def without_names(text, inputs):
+    """A copied name may have a number in it, such as "Payables 2026"."""
+    names = [inputs["project"], *(test["control"] for test in inputs["tests"])]
+    names += [record["title"] for record in (*inputs["issues"], *inputs["actions"])]
+    for name in sorted(names, key=len, reverse=True):
+        text = re.sub(re.escape(name), "", text, flags=re.IGNORECASE)
+    return text
 
 
 def most_serious(inputs):
@@ -77,8 +88,9 @@ def check_output(output, inputs):
             raise ValueError(f"{part} uses a fact that does not exist: {min(unknown)}")
         if unknown := references(text) - known:
             raise ValueError(f"{part} has a wrong reference: {min(unknown)}")
-        # The project's own name may have a number in it, such as "Payables 2026".
-        rest = REFERENCE.sub("", PLACEHOLDER.sub("", text.replace(inputs["project"], "")))
+        rest = REFERENCE.sub("", PLACEHOLDER.sub("", without_names(text, inputs)))
+        if re.search(r"[{}\[\]]", rest):
+            raise ValueError(f"{part} has a bracket that is not closed")
         if number := NUMBER.search(rest):
             raise ValueError(f"{part} has a number the AI wrote itself: {number.group()}")
     if missing := most_serious(inputs) - references(output["main_issues"]):
