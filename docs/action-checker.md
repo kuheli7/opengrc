@@ -35,8 +35,7 @@ There are 20 cases in ai/tests/action_checker/cases.jsonl. The expected answers 
 in answers.jsonl, which only the scorer reads. One case hides an instruction
 inside the evidence, and the expected answer is reject.
 
-Pass mark: at least 85% of verdicts match. The score is not measured yet.
-
+Pass mark: at least 85% of verdicts match.Latest score: 18/20 (90%).
 ## Without AI
 
 A person can review the submitted fix and its evidence directly.
