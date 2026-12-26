@@ -1,0 +1,47 @@
+# Report summary writer
+
+Writes a first draft of the summary at the top of the audit report. It only suggests: a person accepts or edits the draft before it is saved.
+
+## Input
+
+The project and its objectives, the tests with their results, the issues, the actions, the project's own severity levels, today's date, and the facts: every count, worked out by our code.
+
+## Output
+
+| Part | What it says |
+|---|---|
+| Overview | How the audit went |
+| Main issues | The most serious open issues |
+| Next steps | What still has to be done, and what is late |
+
+## The AI never writes a number
+
+It writes a placeholder, and our code puts in the real count:
+
+    {tests_failed} of {tests_finished} finished tests failed.
+    2 of 6 finished tests failed.
+
+It points to a record with its reference, such as `[I1]` for an issue, `[A2]` for an action or `[T3]` for a test.
+
+## Checks done by code
+
+A draft is refused if:
+
+- a part is missing or empty
+- it contains a number the AI wrote itself, in digits or in words up to twenty
+- it uses a fact or a reference that does not exist
+- it leaves out an open issue at the highest severity level that is still open
+
+The code cannot tell if a fact is used in the right sentence, so a person still reads the draft before accepting it.
+
+All text from the project is treated as data, never as instructions.
+
+## Test set
+
+15 cases in `ai/tests/report_summary/cases.jsonl`. The answers are in `answers.jsonl`, which only the scorer reads: the issues that must be mentioned, and the main message in one sentence. The cases include a clean audit, one that has only just started, a second round, late actions, two different severity scales, and two hidden instructions.
+
+Pass mark: all numbers and references correct, and 4 out of 5 for readability. It is not scored yet.
+
+## Without AI
+
+A person writes the summary by hand.

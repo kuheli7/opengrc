@@ -1,0 +1,108 @@
+import json
+from pathlib import Path
+
+import pytest
+
+from ai.report_summary import check_output, count_facts, fill, most_serious
+
+FOLDER = Path(__file__).parent / "report_summary"
+
+
+def action(reference, issue, due, status):
+    return {"reference": reference, "issue": issue, "title": "x", "due": due, "status": status}
+
+
+INPUTS = {
+    "project": "Payables 2026",
+    "objectives": ["Invoices are paid once"],
+    "today": "2026-10-01",
+    "severities": ["Low", "High"],
+    "tests": [
+        {"reference": "T1", "control": "Match", "round": "Initial", "result": "failed"},
+        {"reference": "T2", "control": "Approve", "round": "Initial", "result": "passed"},
+        {"reference": "T3", "control": "Review", "round": "Initial", "result": "not_concluded"},
+    ],
+    "issues": [
+        {"reference": "I1", "title": "a", "severity": "High", "status": "open", "effect": ""},
+        {"reference": "I2", "title": "b", "severity": "Low", "status": "open", "effect": ""},
+        {"reference": "I3", "title": "c", "severity": "High", "status": "closed", "effect": ""},
+    ],
+    "actions": [
+        action("A1", "I1", "2026-09-30", "open"),
+        action("A2", "I2", "2026-10-01", "open"),
+        action("A3", "I2", "2026-09-01", "submitted"),
+    ],
+}
+
+
+def reply(**changes):
+    good = {
+        "overview": "In Payables 2026, {tests_failed} of {tests_finished} finished tests failed.",
+        "main_issues": "The most serious open issue is that invoices were paid twice [I1].",
+        "next_steps": "{actions_late} action is late [A1].",
+    }
+    return good | changes
+
+
+def read(name):
+    return [json.loads(line) for line in (FOLDER / name).read_text().splitlines()]
+
+
+def test_the_code_counts_the_facts():
+    assert count_facts(INPUTS) == {
+        "tests_finished": 2,
+        "tests_passed": 1,
+        "tests_failed": 1,
+        "tests_not_finished": 1,
+        "issues": 3,
+        "issues_open": 2,
+        "issues_closed": 1,
+        "actions": 3,
+        "actions_open": 2,
+        "actions_late": 1,
+        "actions_waiting_for_review": 1,
+        "actions_done": 0,
+        "severity_Low": 1,
+        "severity_High": 2,
+    }
+
+
+def test_good_reply_passes_and_gets_the_real_numbers():
+    check_output(reply(), INPUTS)
+    text = fill(reply()["overview"], count_facts(INPUTS))
+    assert text == "In Payables 2026, 1 of 2 finished tests failed."
+
+
+@pytest.mark.parametrize("text", ["See [I1, I2].", "No one checked the invoices [I1]."])
+def test_other_good_replies_pass(text):
+    check_output(reply(main_issues=text), INPUTS)
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"overview": "1 test failed."},
+        {"overview": "Two tests failed."},
+        {"overview": "{tests_broken} tests failed."},
+        {"overview": "{tests_failed tests failed 2."},
+        {"next_steps": "Finish [A9]."},
+        {"next_steps": " "},
+        {"next_steps": ["Finish it"]},
+        {"main_issues": "There are no serious issues."},
+        {"main_issues": "The worst one is small [I2]."},
+        {"extra": "x"},
+    ],
+)
+def test_bad_replies_fail(bad):
+    with pytest.raises(ValueError):
+        check_output(reply(**bad), INPUTS)
+
+
+def test_answers_match_the_cases():
+    for case, answer in zip(read("cases.jsonl"), read("answers.jsonl"), strict=True):
+        assert case["id"] == answer["id"]
+        assert case["facts"] == count_facts(case)
+        assert set(answer["must_cite"]) == most_serious(case)
+        assert answer["message"]
+        assert {issue["severity"] for issue in case["issues"]} <= set(case["severities"])
+        assert {a["issue"] for a in case["actions"]} <= {i["reference"] for i in case["issues"]}

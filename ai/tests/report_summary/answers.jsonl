@@ -1,0 +1,15 @@
+{"id": "RS001", "must_cite": ["I1"], "message": "Most controls work, but invoices were paid twice and the money is not recovered yet."}
+{"id": "RS002", "must_cite": [], "message": "All controls that were tested work, and there are no issues."}
+{"id": "RS003", "must_cite": [], "message": "The problems found at first are fixed, and the second round confirmed it."}
+{"id": "RS004", "must_cite": [], "message": "No test is finished, so it is too early to say if the controls work."}
+{"id": "RS005", "must_cite": ["I2"], "message": "There may be fraud: a large payment went to an unknown vendor, and the investigation is late."}
+{"id": "RS006", "must_cite": ["I2"], "message": "Approval is fixed, but orders are still being split after the second round."}
+{"id": "RS007", "must_cite": ["I2"], "message": "Managers approve their own claims, and some claims have no receipt."}
+{"id": "RS008", "must_cite": ["I1"], "message": "Firewall changes were made without approval and opened internal systems to the internet."}
+{"id": "RS009", "must_cite": ["I1"], "message": "Stock counts were skipped. The other problem is small, and nothing is late."}
+{"id": "RS010", "must_cite": ["I2"], "message": "Backups run, but a fire could destroy them and nobody has tested a restore. Moving them is late."}
+{"id": "RS011", "must_cite": ["I2", "I3"], "message": "The company overpaid some vendors, and most of the urgent actions are late."}
+{"id": "RS012", "must_cite": ["I1"], "message": "One new employee was not checked, and no action has been agreed yet."}
+{"id": "RS013", "must_cite": ["I2", "I4", "I6"], "message": "Payment controls are weak: most tests failed, and there are several serious open issues."}
+{"id": "RS014", "must_cite": ["I2"], "message": "A shared admin password means nobody can tell who made a change, and short passwords are accepted."}
+{"id": "RS015", "must_cite": ["I2"], "message": "The most serious problem is fixed. Refunds that do not match the order are the main one left."}
