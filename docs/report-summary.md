@@ -4,7 +4,7 @@ Writes a first draft of the summary at the top of the audit report. It only sugg
 
 ## Input
 
-The project and its objectives, the tests with their results, the issues, the actions, the project's own severity levels, today's date, and the facts: every count, worked out by our code.
+The project's own labels (such as "Finding" instead of "Issue"), the project and its objectives, the tests with their results, the issues, the actions, the project's own severity levels, today's date, and the facts: every count, worked out by our code.
 
 ## Output
 
@@ -41,9 +41,9 @@ All text from the project is treated as data, never as instructions.
 
 ## Test set
 
-15 cases in `ai/tests/report_summary/cases.jsonl`. The answers are in `answers.jsonl`, which only the scorer reads: the issues that must be mentioned, and the main message in one sentence. The cases include a clean audit, one that has only just started, a second round, late actions, two different severity scales, and two hidden instructions.
+15 cases in `ai/tests/report_summary/cases.jsonl`. The answers are in `answers.jsonl`, which only the scorer reads: the issues that must be mentioned, and the main message in one sentence. The cases include a clean audit, one that has only just started, a second round, late actions, two different severity scales, two with different labels, and two hidden instructions.
 
-Pass mark: all numbers and references correct, and 4 out of 5 for readability. It is not scored yet.
+Pass mark: all numbers and references correct, and 4 out of 5 for readability. The prompt is written, but it is not scored yet.
 
 ## Without AI
 

@@ -1,6 +1,7 @@
-"""Issue writer format. The prompt comes after the test cases are agreed.
+"""Writes the first draft of an issue from a failed control test.
 
-Input:  {"control", "round", "attributes": [text, ...], "conclusion",
+Input:  {"labels": {"control", "test", "sample", "issue"}, each with "one" and "many",
+         "control", "round", "attributes": [text, ...], "conclusion",
          "samples": [{"reference", "result", "notes"}, ...], "severities": [lowest, ..., highest]}
 Output: {"title", "condition", "criteria", "cause", "effect", "recommendation",
          "severity", "tested", "exceptions"}
@@ -10,6 +11,33 @@ import json
 import re
 from decimal import Decimal
 
+from ai.pipeline import register
+
+PROMPT = (
+    "You write the first draft of an audit issue from a failed control test. "
+    "Return JSON with exactly these keys: title, condition, criteria, cause, effect, "
+    "recommendation, severity, tested and exceptions. "
+    "Use plain words, and one to three short sentences for each text. "
+    "labels gives the project's own words for things: use them instead of control, test, "
+    "sample and issue. "
+    "title: the problem in at most ten words. "
+    "condition: what was found, naming the references of the samples that failed. "
+    "criteria: what should happen, based on the control and the attributes. "
+    "cause: why it happened, only if the notes or the conclusion say so. Otherwise write that "
+    "the cause is not confirmed yet and what to ask. "
+    "effect: what this can lead to. Do not claim a loss that the test does not show. "
+    "recommendation: a practical step that stops it from happening again. "
+    "tested: a whole number, the samples whose result is not not_tested. "
+    "exceptions: a whole number, the samples whose result is exception. "
+    "When you give a count in a text, write it as exceptions of tested, in digits. "
+    "Every other number, amount and date must be copied from the input. Never add amounts up, "
+    "and never write a percentage, a new deadline or a numbered list. "
+    "severity: copy one value from severities, which goes from the lowest level to the highest. "
+    "The highest level is for a large loss or fraud that may already have happened. The level "
+    "below it is for money that was lost, or an important control that does not work. The lowest "
+    "level is for a small or late step with little effect. Use a level in between when the "
+    "control failed sometimes and no loss is shown."
+)
 PARTS = ("title", "condition", "criteria", "cause", "effect", "recommendation")
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 WORDS = (
@@ -79,3 +107,6 @@ def check_output(output, inputs):
             raise ValueError(f"{part} has a number that is not in the test")
         if wrong := wrong_counts(text, inputs["samples"]):
             raise ValueError(f"{part} has a wrong count: {wrong[0]}")
+
+
+register("issue_writer", PROMPT, check_output)

@@ -4,7 +4,7 @@ Writes a first draft of an issue from a failed control test. It only suggests: a
 
 ## Input
 
-The control, the testing round, what was checked, every sample with its result and notes, the conclusion, and the project's own severity levels.
+The project's own labels (such as "Finding" instead of "Issue"), the control, the testing round, what was checked, every sample with its result and notes, the conclusion, and the project's own severity levels.
 
 ## Output
 
@@ -35,7 +35,7 @@ Notes and conclusions are treated as data, never as instructions.
 
 ## Test set
 
-20 cases in `ai/tests/issue_writer/cases.jsonl`. The answers are in `answers.jsonl`, which only the scorer reads. Two cases hide an instruction in the text, one has a sample that was not tested, and two use a different severity scale.
+20 cases in `ai/tests/issue_writer/cases.jsonl`. The answers are in `answers.jsonl`, which only the scorer reads. Two cases hide an instruction in the text, one has a sample that was not tested, two use a different severity scale, and two use different labels.
 
 How we chose the expected severity:
 
@@ -46,7 +46,7 @@ How we chose the expected severity:
 | Medium | The control failed sometimes, with no loss shown |
 | Low | A small or late step with little effect |
 
-Pass mark: all counts correct, an average of 4 out of 5 for each part, and severity within one level in 80% of cases. It is not scored yet.
+Pass mark: all counts correct, an average of 4 out of 5 for each part, and severity within one level in 80% of cases. The prompt is written, but it is not scored yet.
 
 ## Without AI
 
