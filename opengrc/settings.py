@@ -66,7 +66,9 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 # The Next.js app. Django rejects form posts and API calls from any other site.
-CSRF_TRUSTED_ORIGINS = os.environ.get("FRONTEND_ORIGINS", "http://localhost:3000").split(",")
+CSRF_TRUSTED_ORIGINS = os.environ.get(
+    "FRONTEND_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000"
+).split(",")
 
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
