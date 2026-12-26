@@ -2,9 +2,15 @@ from ai.pipeline import check_quotes, register
 
 PROMPT = (
     "You check whether a submitted fix really completes an audit action. "
-    "Accept only if the evidence proves the work is done. Plans, requests and "
-    "claims without proof are rejected. Return JSON with verdict (accept or reject), "
-    "reason (one sentence) and quotes (exact text copied from the evidence)."
+    "Accept only if the evidence proves the agreed action is done. Plans, requests "
+    "and claims without proof are rejected. A system test, system record or bank "
+    "record showing the result counts as proof. Making one exception allowed does "
+    "not put a control in place. "
+    "Return JSON with exactly three keys: verdict, reason and quotes. "
+    'verdict is "accept" or "reject". reason is one sentence. '
+    "quotes is always a JSON list of strings, even when there is only one. "
+    "Copy each quote character for character from the evidence field only, never "
+    "from the issue, action or submitted_fix."
 )
 
 
