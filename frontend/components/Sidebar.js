@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const navigation = [
+import { useProject, useUser } from "./Session";
+
+// labels: the project's own words for this page. needs: hidden if the role cannot view it.
+export const navigation = [
   {
     title: "WORKSPACE",
     items: [
@@ -13,32 +16,44 @@ const navigation = [
   {
     title: "AUDIT MANAGEMENT",
     items: [
-      { name: "Projects", href: "/projects", icon: "▣" },
-      { name: "Objectives", href: "/objectives", icon: "◎" },
-      { name: "Risks & Controls", href: "/risks-controls", icon: "◇" },
-      { name: "Control Testing", href: "/testing", icon: "▤" },
-      { name: "Sign-offs", href: "/signoffs", icon: "✓" },
+      { labels: ["project"], needs: "project", href: "/projects", icon: "▣" },
+      { labels: ["objective"], needs: "objective", href: "/objectives", icon: "◎" },
+      { labels: ["risk", "control"], needs: "risk", href: "/risks-controls", icon: "◇" },
+      { labels: ["test"], needs: "controltest", href: "/testing", icon: "▤" },
+      { name: "Sign-offs", needs: "signoff", href: "/signoffs", icon: "✓" },
     ],
   },
   {
     title: "REVIEW & ACTIONS",
     items: [
-      { name: "Evidence", href: "/evidence", icon: "▧" },
-      { name: "Flags", href: "/flags", icon: "⚑" },
-      { name: "Issues", href: "/issues", icon: "⚠" },
-      { name: "Actions", href: "/actions", icon: "↗" },
+      { name: "Evidence", needs: "evidence", href: "/evidence", icon: "▧" },
+      { name: "Flags", needs: "flag", href: "/flags", icon: "⚑" },
+      { labels: ["issue"], needs: "issue", href: "/issues", icon: "⚠" },
+      { labels: ["action"], needs: "action", href: "/actions", icon: "↗" },
     ],
   },
   {
     title: "CONFIGURATION",
     items: [
-      { name: "Settings", href: "/settings", icon: "⚙" },
+      { name: "Settings", needs: "projecttype", href: "/settings", icon: "⚙" },
     ],
   },
 ];
 
+export function pageName(item, label) {
+  return item.name ?? item.labels.map((key) => label(key, "many")).join(" & ");
+}
+
 export default function Sidebar({ isOpen, onClose }) {
   const pathname = usePathname();
+  const { can } = useUser();
+  const { project, projects, choose, label } = useProject();
+  const sections = navigation
+    .map((section) => ({
+      ...section,
+      items: section.items.filter((item) => !item.needs || can("view", item.needs)),
+    }))
+    .filter((section) => section.items.length > 0);
 
   return (
     <aside className={`sidebar ${isOpen ? "sidebar-open" : ""}`}>
@@ -46,8 +61,21 @@ export default function Sidebar({ isOpen, onClose }) {
         open<span>GRC</span>
       </div>
 
+      {project && (
+        <label className="project-picker">
+          <span className="sidebar-label">{label("project").toUpperCase()}</span>
+          <select value={project.id} onChange={(event) => choose(Number(event.target.value))}>
+            {projects.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+
       <nav className="sidebar-navigation">
-        {navigation.map((section) => (
+        {sections.map((section) => (
           <div className="nav-section" key={section.title}>
             <p className="sidebar-label">{section.title}</p>
 
@@ -60,12 +88,12 @@ export default function Sidebar({ isOpen, onClose }) {
               return (
                 <Link
                   href={item.href}
-                  key={item.name}
+                  key={item.href}
                   onClick={onClose}
                   className={`nav-link ${isActive ? "active" : ""}`}
                 >
                   <span className="nav-icon">{item.icon}</span>
-                  <span>{item.name}</span>
+                  <span>{pageName(item, label)}</span>
                 </Link>
               );
             })}

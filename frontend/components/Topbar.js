@@ -2,31 +2,19 @@
 
 import { usePathname } from "next/navigation";
 
-const pageNames = {
-  "/": "Dashboard",
-  "/projects": "Projects",
-  "/objectives": "Objectives",
-  "/risks-controls": "Risks & Controls",
-  "/testing": "Control Testing",
-  "/signoffs": "Sign-offs",
-  "/evidence": "Evidence",
-  "/flags": "Flags",
-  "/issues": "Issues",
-  "/actions": "Actions",
-  "/settings": "Settings",
-};
+import { useProject, useUser } from "./Session";
+import { navigation, pageName } from "./Sidebar";
 
 export default function Topbar({ onMenuClick }) {
   const pathname = usePathname();
 
-  const currentPage =
-    pageNames[pathname] ||
-    pageNames[
-      Object.keys(pageNames)
-        .filter((path) => path !== "/" && pathname.startsWith(`${path}/`))
-        .sort((a, b) => b.length - a.length)[0]
-    ] ||
-    "Dashboard";
+  const { user, logOut } = useUser();
+  const { project, label } = useProject();
+
+  const pages = navigation.flatMap((section) => section.items);
+  const page = pages.find((p) => p.href !== "/" && `${pathname}/`.startsWith(`${p.href}/`));
+  const name = `${user.first_name} ${user.last_name}`.trim() || user.username;
+  const initials = name.split(" ").map((word) => word[0]).slice(0, 2).join("");
 
   return (
     <header className="topbar">
@@ -40,7 +28,7 @@ export default function Topbar({ onMenuClick }) {
         </button>
 
         <div className="breadcrumb">
-          Workspace <span>/</span> {currentPage}
+          {project?.name ?? "Workspace"} <span>/</span> {pageName(page ?? pages[0], label)}
         </div>
       </div>
 
@@ -53,14 +41,18 @@ export default function Topbar({ onMenuClick }) {
         <div className="topbar-divider"></div>
 
         <div className="user-profile">
-          <div className="user-avatar">HM</div>
+          <div className="user-avatar">{initials.toUpperCase()}</div>
 
           <div className="user-details">
-            <span className="user-name">Auditor</span>
-            <span className="user-role">Audit Team</span>
+            <span className="user-name">{name}</span>
+            <span className="user-role">
+              {user.role.replaceAll("_", " ")}, {user.organization.name}
+            </span>
           </div>
 
-          <span className="profile-arrow">⌄</span>
+          <button className="text-link" onClick={logOut}>
+            Log out
+          </button>
         </div>
       </div>
     </header>

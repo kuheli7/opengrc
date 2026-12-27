@@ -44,6 +44,17 @@ def can(user, action, model):
     return user.organization_id is not None and user.role in allowed
 
 
+def permissions_of(user):
+    """Everything this role may do, so the screens know which buttons to show."""
+    if user.organization_id is None:
+        return {}
+    allowed = {
+        model: [action for action, roles in rules.items() if user.role in roles]
+        for model, rules in RULES.items()
+    }
+    return {model: actions for model, actions in allowed.items() if actions}
+
+
 def require(user, action, model):
     if not can(user, action, model):
         raise PermissionDenied

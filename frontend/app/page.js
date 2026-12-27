@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import DashboardLayout from "../components/DashboardLayout";
 
 const stats = [
@@ -67,7 +69,7 @@ export default function Home() {
               <h2>Recent Projects</h2>
               <p>Your latest audit engagements</p>
             </div>
-            <a href="/projects" className="text-link">View all →</a>
+            <Link href="/projects" className="text-link">View all →</Link>
           </div>
 
           <div className="table-wrapper">
