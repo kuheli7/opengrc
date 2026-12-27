@@ -5,11 +5,13 @@ import { useProject } from "./Session";
 
 /** How far the audit is: tests finished and signed off, issues closed, actions done. */
 export default function AuditProgress() {
-  const { label, inProject } = useProject();
+  const { project, label, inProject } = useProject();
   const tests = useApi(inProject("/tests"));
   const signOffs = useApi(inProject("/sign-offs"));
   const issues = useApi(inProject("/issues"));
   const actions = useApi(inProject("/actions"));
+
+  if (!project) return null;
 
   const all = [tests, signOffs, issues, actions];
   const error = all.find((result) => result.error)?.error;

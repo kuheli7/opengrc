@@ -5,9 +5,11 @@ import { useState } from "react";
 import AuditProgress from "../../components/AuditProgress";
 import DashboardLayout from "../../components/DashboardLayout";
 import { Form, Text } from "../../components/Form";
+import Loaded from "../../components/Loaded";
 import NoProject from "../../components/NoProject";
 import { useProject, useUser } from "../../components/Session";
 import { api } from "../../lib/api";
+import { useApi } from "../../lib/useApi";
 
 export default function ReportPage() {
   const { project, label } = useProject();
@@ -59,20 +61,28 @@ export default function ReportPage() {
 
 function Summary() {
   const { can } = useUser();
-  const { project, label, reloadProjects } = useProject();
+  const { project, label } = useProject();
   const [editing, setEditing] = useState(false);
+  // The project in the sidebar may be older than what someone else wrote just now.
+  const latest = useApi(`/projects/${project.id}`);
+  const summary = latest.data;
 
   const parts = [
     ["summary_overview", "Overview", "how the audit went"],
     ["summary_main_issues", `Main ${label("issue", "many").toLowerCase()}`, "the most serious ones"],
     ["summary_next_steps", "Next steps", "what still has to be done"],
   ];
-  const written = parts.filter(([name]) => project[name]);
+  const written = parts.filter(([name]) => summary?.[name]);
 
-  async function save(body) {
-    await api(`/projects/${project.id}`, { method: "PATCH", body });
+  async function save(values) {
+    // Send only what changed, so the parts someone else edited stay as they are.
+    const changed = Object.entries(values).filter(([name, text]) => text !== summary[name]);
+    if (changed.length > 0) {
+      const body = Object.fromEntries(changed);
+      await api(`/projects/${project.id}`, { method: "PATCH", body });
+      latest.reload();
+    }
     setEditing(false);
-    reloadProjects();
   }
 
   return (
@@ -82,7 +92,7 @@ function Summary() {
           <h2>Summary</h2>
           <p>Comes first in the Word report. Parts you leave empty are left out.</p>
         </div>
-        {can("edit", "project") && !editing && (
+        {can("edit", "project") && summary && !editing && (
           <button className="text-link" onClick={() => setEditing(true)}>
             {written.length ? "Edit" : "Write it"}
           </button>
@@ -102,10 +112,12 @@ function Summary() {
               label={title}
               hint={hint}
               name={name}
-              defaultValue={project[name]}
+              defaultValue={summary[name]}
             />
           ))}
         </Form>
+      ) : !summary ? (
+        <Loaded result={latest} />
       ) : written.length === 0 ? (
         <p>Nothing written yet.</p>
       ) : (
@@ -113,7 +125,7 @@ function Summary() {
           {written.map(([name, title]) => (
             <div key={name}>
               <dt className="text-sm text-[var(--text-muted)]">{title}</dt>
-              <dd className="mt-1 whitespace-pre-line">{project[name]}</dd>
+              <dd className="mt-1 whitespace-pre-line">{summary[name]}</dd>
             </div>
           ))}
         </dl>

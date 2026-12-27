@@ -8,6 +8,7 @@ import Loaded from "./Loaded";
 import { useProject } from "./Session";
 
 const LETTERS = { controltest: "T", test: "T", issue: "I", action: "A" };
+const CODES = ["status", "result", "check_name"];
 const PEOPLE = ["owner", "tester", "submitted_by", "signed_by", "invalidated_by"];
 
 /** Who changed what, newest first.
@@ -26,7 +27,7 @@ export default function HistoryList({ path }) {
           <ul>
             {entries.map((entry) => (
               <li key={entry.id} className="border-b border-[var(--border)] py-4 last:border-none">
-                <p>
+                <p className="[overflow-wrap:anywhere]">
                   <strong>{nameOf(entry.user.id)}</strong>{" "}
                   <Event entry={entry} entries={entries} kindOf={kindOf} />
                 </p>
@@ -98,8 +99,10 @@ function Changes({ changes, nameOf }) {
       if (typeof value === "object") {
         return Object.entries(value).map(([key, v]) => `${key}: ${v ?? "empty"}`).join(", ");
       }
-      // "not_concluded" is a status, "Not concluded" is easier to read.
-      return /^[a-z_]+$/.test(value) ? value.replaceAll("_", " ") : String(value);
+      if (typeof value === "boolean") return value ? "yes" : "no";
+      // "not concluded" is easier to read than "not_concluded".
+      if (CODES.includes(name)) return value.replaceAll("_", " ");
+      return String(value);
     };
     return { name: name.replaceAll("_", " "), before: show(before), after: show(after) };
   });
@@ -114,7 +117,7 @@ function Changes({ changes, nameOf }) {
         {lines.map(({ name, before, after }) => (
           <div key={name}>
             <dt className="inline text-[var(--text-muted)] first-letter:uppercase">{name}: </dt>
-            <dd className="inline whitespace-pre-line">
+            <dd className="inline whitespace-pre-line [overflow-wrap:anywhere]">
               {before !== "empty" && `${before} → `}
               {after}
             </dd>
