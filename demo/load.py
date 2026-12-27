@@ -1,5 +1,6 @@
 """Put the two demo companies into the database, through the service layer."""
 
+from datetime import date, timedelta
 from pathlib import Path
 
 from django.core.files import File
@@ -58,7 +59,7 @@ ISSUES = [
         "A vendor missing from the list was paid.",
         "High",
         "Check the vendor list before paying",
-        "2027-01-30",
+        None,  # due two days after seeding, so there is always one due soon
         "open",
     ),
 ]
@@ -69,6 +70,7 @@ def add_issues(users, test):
     owner = users[User.Role.BUSINESS_USER]
     manager = users[User.Role.PROJECT_MANAGER]
     project = test.project
+    soon = date.today() + timedelta(days=2)
     for title, condition, severity, task, due, stage in ISSUES:
         issue = create(
             admin,
@@ -80,7 +82,7 @@ def add_issues(users, test):
             severity=severity,
         )
         action = create(
-            admin, Action, issue_id=issue.pk, title=task, owner_id=owner.pk, due_date=due
+            admin, Action, issue_id=issue.pk, title=task, owner_id=owner.pk, due_date=due or soon
         )
         if stage != "open":
             submit_fix(owner, action.pk, f"Done: {task.lower()}", "Screenshot in the shared log")
@@ -94,7 +96,11 @@ def add_company(short, name):
     organization = Organization.objects.create(name=name)
     users = {
         role: User.objects.create_user(
-            f"{short}_{role}", password=PASSWORD, organization=organization, role=role
+            f"{short}_{role}",
+            email=f"{short}_{role}@example.com",
+            password=PASSWORD,
+            organization=organization,
+            role=role,
         )
         for role in User.Role.values
     }
