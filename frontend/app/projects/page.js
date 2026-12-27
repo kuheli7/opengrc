@@ -9,7 +9,16 @@ import ProjectForm from "./ProjectForm";
 export default function ProjectsPage() {
   const { can } = useUser();
   const { projects, project, choose, reloadProjects } = useProject();
+
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState(null);
+
+  function handleSaved(saved) {
+    reloadProjects();
+    choose(saved.id);
+    setAdding(false);
+    setEditing(null);
+  }
 
   return (
     <DashboardLayout>
@@ -22,7 +31,7 @@ export default function ProjectsPage() {
           </p>
         </div>
 
-        {can("create", "project") && !adding && (
+        {can("create", "project") && !adding && !editing && (
           <button
             className="primary-button"
             onClick={() => setAdding(true)}
@@ -39,12 +48,22 @@ export default function ProjectsPage() {
           </div>
 
           <ProjectForm
-            onSaved={(saved) => {
-              reloadProjects();
-              choose(saved.id);
-              setAdding(false);
-            }}
+            onSaved={handleSaved}
             onCancel={() => setAdding(false)}
+          />
+        </section>
+      )}
+
+      {editing && (
+        <section className="dashboard-card mb-6">
+          <div className="section-heading">
+            <h2>Edit Project — {editing.name}</h2>
+          </div>
+
+          <ProjectForm
+            initial={editing}
+            onSaved={handleSaved}
+            onCancel={() => setEditing(null)}
           />
         </section>
       )}
@@ -73,6 +92,7 @@ export default function ProjectsPage() {
                   <th>START DATE</th>
                   <th>END DATE</th>
                   <th>SELECTION</th>
+                  <th>ACTIONS</th>
                 </tr>
               </thead>
 
@@ -106,6 +126,20 @@ export default function ProjectsPage() {
                           ? "Selected"
                           : "Select"}
                       </button>
+                    </td>
+
+                    <td>
+                      {can("edit", "project") && (
+                        <button
+                          className="text-link"
+                          onClick={() => {
+                            setAdding(false);
+                            setEditing(item);
+                          }}
+                        >
+                          Edit
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}

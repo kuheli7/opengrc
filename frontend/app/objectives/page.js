@@ -12,10 +12,18 @@ export default function ObjectivesPage() {
   const { can } = useUser();
   const { project, label, inProject } = useProject();
   const objectives = useApi(inProject("/objectives"));
+
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState(null);
 
   const one = label("objective").toLowerCase();
   const many = label("objective", "many").toLowerCase();
+
+  function handleSaved() {
+    setAdding(false);
+    setEditing(null);
+    objectives.reload();
+  }
 
   return (
     <DashboardLayout>
@@ -30,14 +38,17 @@ export default function ObjectivesPage() {
           </p>
         </div>
 
-        {project && can("create", "objective") && !adding && (
-          <button
-            className="primary-button"
-            onClick={() => setAdding(true)}
-          >
-            + New {one}
-          </button>
-        )}
+        {project &&
+          can("create", "objective") &&
+          !adding &&
+          !editing && (
+            <button
+              className="primary-button"
+              onClick={() => setAdding(true)}
+            >
+              + New {one}
+            </button>
+          )}
       </div>
 
       {!project ? (
@@ -54,18 +65,32 @@ export default function ObjectivesPage() {
 
               <ObjectiveForm
                 projectId={project.id}
-                onSaved={() => {
-                  setAdding(false);
-                  objectives.reload();
-                }}
+                onSaved={handleSaved}
                 onCancel={() => setAdding(false)}
+              />
+            </section>
+          )}
+
+          {editing && (
+            <section className="dashboard-card mb-6">
+              <div className="section-heading">
+                <h2>Edit {one}</h2>
+              </div>
+
+              <ObjectiveForm
+                projectId={project.id}
+                initial={editing}
+                onSaved={handleSaved}
+                onCancel={() => setEditing(null)}
               />
             </section>
           )}
 
           <section className="dashboard-card">
             <div className="section-heading">
-              <h2>{many} for {project.name}</h2>
+              <h2>
+                {many} for {project.name}
+              </h2>
             </div>
 
             <Loaded result={objectives} empty={`No ${many} yet.`}>
@@ -81,15 +106,29 @@ export default function ObjectivesPage() {
                           <p className="text-sm text-[var(--text-muted)]">
                             Objective O{objective.id}
                           </p>
+
                           <h3 className="mt-1 font-semibold">
                             {objective.title}
                           </h3>
+
                           {objective.description && (
                             <p className="mt-2 text-sm text-[var(--text-muted)]">
                               {objective.description}
                             </p>
                           )}
                         </div>
+
+                        {can("edit", "objective") && (
+                          <button
+                            className="text-link shrink-0"
+                            onClick={() => {
+                              setAdding(false);
+                              setEditing(objective);
+                            }}
+                          >
+                            Edit
+                          </button>
+                        )}
                       </div>
                     </article>
                   ))}
