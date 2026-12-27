@@ -1,13 +1,23 @@
+import pytest
 from django.core.management import call_command
 
+from accounts.models import Organization, User
+from audits.models import Project
 from demo.generate import build
+from evidence.models import Evidence
 
 
 def test_same_seed_gives_same_data():
     assert build(42) == build(42)
 
 
-def test_command_writes_files(tmp_path):
-    call_command("seed_demo", seed=42, out=str(tmp_path))
-    assert (tmp_path / "data" / "payments.csv").exists()
+@pytest.mark.django_db
+def test_command_loads_both_companies_once(tmp_path, settings):
+    settings.MEDIA_ROOT = tmp_path / "media"
+    for _ in range(2):
+        call_command("seed_demo", seed=42, out=str(tmp_path))
     assert (tmp_path / "answer_keys" / "checks.json").exists()
+    assert Organization.objects.count() == 2
+    assert User.objects.count() == 10
+    assert Project.objects.count() == 2
+    assert Evidence.objects.count() == 4
