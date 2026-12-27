@@ -70,6 +70,36 @@ def test_roles(api_as, auditor, issue, action):
     assert viewer.patch(f"/issues/{issue}", title="x").status_code == 403
 
 
+def test_business_user_sees_and_submits_only_their_own_actions(api_as, pm, issue, action):
+    owner = api_as("business_user")
+    data = {"issue_id": issue, "owner_id": owner.user.pk, "due_date": str(TODAY)}
+    own = [pm.make("/actions", title=title, **data)["id"] for title in ("Train staff", "Report")]
+    pm.make(
+        "/issues",
+        project_id=pm.get(f"/issues/{issue}").json()["project_id"],
+        title="Not theirs",
+        severity="Low",
+    )
+
+    assert [a["id"] for a in owner.get("/actions").json()] == own
+    assert [i["id"] for i in owner.get("/issues").json()] == [issue]
+    assert owner.get(f"/issues/{issue}").status_code == 200
+
+    # Someone else's action does not exist for them.
+    assert owner.get(f"/actions/{action}").status_code == 404
+    assert owner.post(f"/actions/{action}/submit", note="Done").status_code == 404
+
+    assert owner.post(f"/actions/{own[0]}/submit", note="Done").json()["status"] == "submitted"
+    assert owner.post(f"/actions/{own[0]}/review", accept=True).status_code == 403
+    assert owner.patch(f"/actions/{own[0]}", title="x").status_code == 403
+    assert owner.patch(f"/issues/{issue}", title="x").status_code == 403
+
+    # When the action moves to someone else, they no longer see it.
+    for pk in own:
+        pm.patch(f"/actions/{pk}", owner_id=pm.user.pk)
+    assert owner.get("/actions").json() == owner.get("/issues").json() == []
+
+
 def test_another_organization_gets_not_found(api_as, audit, issue, action):
     other = api_as("admin", "Second Org")
     mine = audit["build"](other)

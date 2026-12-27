@@ -10,7 +10,7 @@ The login, the CSRF header and the error messages are already handled. Use these
     import { useApi } from "../../lib/useApi";
     import { useProject, useUser } from "../../components/Session";
 
-**Show data.** `project` is the one chosen in the sidebar, or `null` if there are none. The list loads again when it changes.
+**Show data.** `project` is the one chosen in the sidebar, or `null` if there are none. The list loads again when it changes. A Business User never has a project, so for them load `/issues` and `/actions` without it.
 
     const { project, label } = useProject();
     const { data, error, loading, reload } = useApi(project && `/risks?project=${project.id}`);
