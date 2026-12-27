@@ -11,7 +11,6 @@ The output is a suggestion, not an audit record.
 
 from ai.pipeline import register
 
-
 PROMPT = (
     "You are an internal audit testing assistant. "
     "Draft practical control testing steps and attributes using the supplied context. "
