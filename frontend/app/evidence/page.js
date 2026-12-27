@@ -3,35 +3,56 @@
 import { useState } from "react";
 
 import DashboardLayout from "../../components/DashboardLayout";
-
-const MAX_SIZE = 5 * 1024 * 1024;
-
-const sampleRows = [
-  { id: 1, title: "Payment approval log", test: "Invoice match", file: "approvals.csv" },
-  { id: 2, title: "Leaver account export", test: "Access removal", file: "accounts.csv" },
-];
+import Loaded from "../../components/Loaded";
+import NoProject from "../../components/NoProject";
+import { useProject, useUser } from "../../components/Session";
+import { api } from "../../lib/api";
+import { useApi } from "../../lib/useApi";
+import { useTests } from "./useTests";
 
 export default function EvidencePage() {
-  const [rows, setRows] = useState(sampleRows);
+  const { can } = useUser();
+  const { project, label, inProject } = useProject();
+  const evidence = useApi(inProject("/evidence"));
+  const tests = useTests();
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  function upload(event) {
+  const testName = (id) => tests.find((t) => t.id === id)?.name ?? `#${id}`;
+
+  async function send(path, options) {
+    setBusy(true);
+    setError("");
+    try {
+      await api(path, options);
+      evidence.reload();
+      return true;
+    } catch (problem) {
+      setError(problem.message);
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function upload(event) {
     event.preventDefault();
     const form = event.currentTarget;
-    const data = new FormData(form);
-    const file = data.get("file");
+    const saved = await send("/evidence", { method: "POST", body: new FormData(form) });
+    if (saved) form.reset();
+  }
 
-    if (file.size > MAX_SIZE) {
-      setError("The file is larger than 5 MB.");
-      return;
+  function replace(id, file) {
+    if (!file) return;
+    const body = new FormData();
+    body.append("file", file);
+    send(`/evidence/${id}/file`, { method: "POST", body });
+  }
+
+  function remove(row) {
+    if (window.confirm(`Remove "${row.title}"?`)) {
+      send(`/evidence/${row.id}`, { method: "DELETE" });
     }
-
-    setError("");
-    setRows([
-      ...rows,
-      { id: Date.now(), title: data.get("title"), test: data.get("test"), file: file.name },
-    ]);
-    form.reset();
   }
 
   return (
@@ -40,86 +61,110 @@ export default function EvidencePage() {
         <div>
           <p className="eyebrow">REVIEW &amp; ACTIONS</p>
           <h1 className="page-heading">Evidence</h1>
-          <p className="page-subtitle">Upload proof for a control test.</p>
+          <p className="page-subtitle">Proof for each {label("test").toLowerCase()}.</p>
         </div>
       </div>
 
-      <section className="dashboard-card">
-        <div className="section-heading">
-          <h2>Upload evidence</h2>
-        </div>
+      {!project ? (
+        <NoProject />
+      ) : (
+        <>
+          {error && (
+            <p role="alert" className="mb-4 text-[var(--high)]">
+              {error}
+            </p>
+          )}
 
-        <form onSubmit={upload} className="flex flex-wrap items-end gap-4">
-          <label className="flex flex-col gap-1">
-            Title
-            <input name="title" required maxLength={200} className="rounded border p-2" />
-          </label>
+          {can("create", "evidence") && (
+            <section className="dashboard-card mb-6">
+              <div className="section-heading">
+                <h2>Upload evidence</h2>
+              </div>
 
-          <label className="flex flex-col gap-1">
-            Control test
-            <select name="test" className="rounded border p-2 bg-[var(--bg-card)]">
-              <option>Invoice match</option>
-              <option>Access removal</option>
-            </select>
-          </label>
+              <form onSubmit={upload} className="flex flex-wrap items-end gap-4">
+                <label className="flex flex-col gap-1">
+                  Title
+                  <input name="title" required maxLength={200} className="rounded border p-2" />
+                </label>
 
-          <label className="flex flex-col gap-1">
-            File (up to 5 MB)
-            <input name="file" type="file" required className="rounded border p-2" />
-          </label>
+                <label className="flex flex-col gap-1">
+                  {label("test")}
+                  <select name="test_id" required className="rounded border p-2 bg-[var(--bg-card)]">
+                    {tests.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
 
-          <button type="submit" className="primary-button">
-            Upload
-          </button>
-        </form>
+                <label className="flex flex-col gap-1">
+                  File (up to 5 MB)
+                  <input name="file" type="file" required className="rounded border p-2" />
+                </label>
 
-        {error && (
-          <p role="alert" className="mt-3 text-[var(--high)]">
-            {error}
-          </p>
-        )}
-      </section>
+                <button type="submit" disabled={busy} className="primary-button">
+                  {busy ? "Saving…" : "Upload"}
+                </button>
+              </form>
+            </section>
+          )}
 
-      <section className="dashboard-card mt-6">
-        <div className="section-heading">
-          <h2>Uploaded evidence</h2>
-        </div>
-
-        {rows.length === 0 ? (
-          <p>No evidence yet. Upload a file above.</p>
-        ) : (
-          <div className="table-wrapper">
-            <table className="projects-table">
-              <thead>
-                <tr>
-                  <th>TITLE</th>
-                  <th>CONTROL TEST</th>
-                  <th>FILE</th>
-                  <th>ACTION</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row.id}>
-                    <td className="project-name">{row.title}</td>
-                    <td>{row.test}</td>
-                    <td>{row.file}</td>
-                    <td>
-                      <button
-                        type="button"
-                        className="text-link"
-                        onClick={() => setRows(rows.filter((r) => r.id !== row.id))}
-                      >
-                        Remove
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+          <section className="dashboard-card">
+            <Loaded result={evidence} empty="No evidence yet.">
+              {(rows) => (
+                <div className="table-wrapper">
+                  <table className="projects-table">
+                    <thead>
+                      <tr>
+                        <th>TITLE</th>
+                        <th>{label("test").toUpperCase()}</th>
+                        <th>ACTION</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.map((row) => (
+                        <tr key={row.id}>
+                          <td className="project-name">{row.title}</td>
+                          <td>{testName(row.test_id)}</td>
+                          <td>
+                            <div className="flex flex-wrap items-center gap-3">
+                              <a className="text-link" href={`/api/evidence/${row.id}/file`}>
+                                Download
+                              </a>
+                              {can("edit", "evidence") && (
+                                <label className="text-link cursor-pointer">
+                                  Replace
+                                  <input
+                                    type="file"
+                                    className="sr-only"
+                                    disabled={busy}
+                                    onChange={(event) => replace(row.id, event.target.files[0])}
+                                  />
+                                </label>
+                              )}
+                              {can("delete", "evidence") && (
+                                <button
+                                  type="button"
+                                  className="text-link"
+                                  disabled={busy}
+                                  onClick={() => remove(row)}
+                                >
+                                  Remove
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </Loaded>
+          </section>
+        </>
+      )}
     </DashboardLayout>
   );
 }
