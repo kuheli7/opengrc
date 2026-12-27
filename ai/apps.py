@@ -6,4 +6,10 @@ class AiConfig(AppConfig):
     name = "ai"
 
     def ready(self):  # runs when Django starts
-        from ai import action_checker, issue_writer, report_summary  # noqa: F401
+        from ai import (
+            action_checker,
+            issue_writer,
+            report_summary,
+            risk_control_drafter,
+            test_step_drafter,
+        )  # noqa: F401
