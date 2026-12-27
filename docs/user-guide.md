@@ -1,0 +1,64 @@
+# User guide
+
+openGRC follows one audit from the first plan to the final report. This guide shows who does what, and in which order. To start the app and get a login, see the [README](../README.md).
+
+## Who can do what
+
+| Role | Can do |
+|---|---|
+| **Admin** | All the work in their organization, including project types. Can sign off a test as an override, which is marked in the history and the report. |
+| **Project Manager** | Creates projects, edits all audit records, signs off tests, accepts fixes, and writes the report summary. |
+| **Auditor** | Adds and edits objectives, risks, controls, tests, evidence, issues and actions. Cannot sign off tests or accept fixes. |
+| **Viewer** | Sees everything in their organization and downloads the report. Changes nothing. |
+| **Business User** | Works in the department that is audited. Sees only their own actions and the issues they belong to, and submits the fix. |
+
+If your role cannot do something, the button is not shown.
+
+## The steps of an audit
+
+1. **Project.** The Project Manager creates it from a project type. The type decides the words, rating scales, testing rounds and extra fields. The project keeps its own copy, so later changes to the type do not affect it.
+2. **Objectives, risks and controls.** What the audit wants to find out, what could go wrong, and what should prevent it.
+3. **Control tests.** The Auditor picks samples, adds evidence and records the result of each one, then gives the test a result: passed or failed.
+4. **CSV checks.** Upload lists of payments, vendors, employees or accounts. Six checks mark possible problems, such as an invoice paid twice. An auditor confirms or rejects each one.
+5. **Sign-off.** The Project Manager signs off the finished test.
+6. **Issues.** Every failed test needs an issue, or a reason why there is none.
+7. **Actions.** Each issue gets actions, with one person and a due date for each.
+8. **Report.** The Project Manager writes the summary and downloads the report.
+
+The screens for steps 1 to 5 are being built.
+
+## Choose a project
+
+Pick the project at the top of the menu. Every page then shows that project, in its own words. If your organization calls issues "Findings", the menu and the pages say "Findings" too.
+
+## Issues
+
+1. Open **Issues** and choose **+ New issue**.
+2. Fill in the title and the severity. The other parts can wait: what was found, what the rule says, the cause, the effect and the recommendation.
+3. Link the control test it came from, if there is one.
+4. Open the issue and choose **+ Add** to give someone an action.
+5. When all its actions are done, choose **Close**. You can open it again later.
+
+## Actions
+
+1. The person who has the action chooses **Submit the fix**, writes what they did and adds the proof.
+2. An Admin or a Project Manager accepts the fix, or sends it back with a reason. Nobody can accept a fix they submitted.
+
+Late actions are shown in red. People with an email address get one email a day about their open actions that are late or due within 3 days.
+
+## Report
+
+The **Report** page (http://localhost:3000/report) shows how far the audit is. An Admin or a Project Manager writes the summary there. To point to a record, write its reference, such as [T1], [I2] or [A3].
+
+- **Download Word** gives the audit report, with the summary first.
+- **Download Excel** gives all the tables, one on each sheet.
+
+## History
+
+The **History** page (http://localhost:3000/history) shows who changed what and when, with the old and new values. Nothing disappears: only evidence can be deleted, and the history still shows who added it and who deleted it.
+
+## Good to know
+
+- You cannot sign off a test you worked on, even as an Admin.
+- If someone changes a signed-off test, its samples or its evidence, the sign-off is cancelled and the test needs a new one. The old sign-off stays in the history, with the reason.
+- "Not found" can also mean that the record belongs to another organization.

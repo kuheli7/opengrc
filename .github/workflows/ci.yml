@@ -71,15 +71,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker compose up --build --wait
-      - name: Open the app and log in through the frontend
+      - name: Load the demo data and use the app like in the README
         run: |
+          docker compose exec -T web python manage.py seed_demo --seed 42
           curl -fsS --retry 10 --retry-all-errors -o /dev/null $APP/
-          docker compose exec -T web python manage.py shell -c "from accounts.models import User; User.objects.create_superuser('ci', password='ci-only')"
           token=$(curl -fsS -c cookies $APP/api/auth/csrf | jq -r .csrf_token)
           curl -fsS -b cookies -c cookies $APP/api/auth/login \
             -H "Origin: $APP" -H "X-CSRFToken: $token" -H "Content-Type: application/json" \
-            -d '{"username": "ci", "password": "ci-only"}'
-          curl -fsS -b cookies $APP/api/auth/me
+            -d '{"username": "kestrel_viewer", "password": "demo-pass-2026"}'
+          mine=$(curl -fsS -b cookies $APP/api/projects | jq -r '.[0].id')
+          curl -fsS -b cookies -o /dev/null $APP/api/projects/$mine/export.docx
+          # The second company's project has to be "not found".
+          other=$(docker compose exec -T web python manage.py shell -v0 -c "from audits.models import Project; print(Project.objects.get(organization__name='Blue Heron Clinics').pk)" | tr -d '\r')
+          test "$other" != "$mine"
+          test "$(curl -s -b cookies -o /dev/null -w '%{http_code}' $APP/api/projects/$other)" = 404
       - if: failure()
         run: docker compose logs --tail 60
 
