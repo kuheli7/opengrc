@@ -11,13 +11,13 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404
 
 from .models import HistoryEntry
-from .permissions import require
+from .permissions import records_for, require
 
 
 def visible(user, model):
     """The records of this type that the user may see."""
     require(user, "view", model)
-    return model.objects.for_user(user)
+    return records_for(user, model)
 
 
 def find(user, model, pk):
@@ -27,7 +27,7 @@ def find(user, model, pk):
 def locked(user, model, pk, permission="edit"):
     """Get a record to change it. Nobody else can change it until we finish."""
     require(user, permission, model)
-    return get_object_or_404(model.objects.for_user(user).select_for_update(), pk=pk)
+    return get_object_or_404(records_for(user, model).select_for_update(), pk=pk)
 
 
 @transaction.atomic
