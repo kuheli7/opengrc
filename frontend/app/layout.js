@@ -1,3 +1,6 @@
+import { Suspense } from "react";
+
+import Session from "../components/Session";
 import "./globals.css";
 
 export const metadata = {
@@ -9,7 +12,10 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className="h-full antialiased">
       <body className="min-h-full flex flex-col">
-        {children}
+        {/* Pages such as /projects/[id] do not build without this Suspense. */}
+        <Suspense>
+          <Session>{children}</Session>
+        </Suspense>
       </body>
     </html>
   );

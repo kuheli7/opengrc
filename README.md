@@ -18,6 +18,8 @@ In a second terminal, create your login (first time only):
 
     docker compose exec web python manage.py createsuperuser
 
+Then open the admin page below, add an organization, and choose it and a role for your user. Without an organization you can log in but see no data.
+
 - App: http://localhost:3000
 - API and its docs: http://localhost:8000/api/docs
 - Admin (add organizations and users): http://localhost:8000/admin/

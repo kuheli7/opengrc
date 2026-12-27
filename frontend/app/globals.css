@@ -5,6 +5,8 @@
 ========================================= */
 
 :root {
+  color-scheme: dark;
+
   --bg-main: #101419;
   --bg-sidebar: #151b22;
   --bg-card: #1b232c;
@@ -221,12 +223,14 @@ a {
 }
 
 .user-profile {
+  white-space: nowrap;
   display: flex;
   align-items: center;
   gap: 11px;
 }
 
 .user-avatar {
+  flex-shrink: 0;
   width: 38px;
   height: 38px;
   border-radius: 50%;
@@ -250,11 +254,8 @@ a {
 
 .user-role {
   color: var(--text-secondary);
+  text-transform: capitalize;
   font-size: 13px;
-}
-
-.profile-arrow {
-  color: var(--text-secondary);
 }
 
 /* Hamburger button */
@@ -612,6 +613,64 @@ a {
 }
 
 /* =========================================
+   LOGIN, PROJECT PICKER AND FULL-PAGE MESSAGES
+========================================= */
+
+.message-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 20px;
+  text-align: center;
+}
+
+.message-page .brand {
+  margin: 0;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  text-align: left;
+}
+
+.login-card label,
+.project-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.login-card input,
+.project-picker select {
+  width: 100%;
+  padding: 11px;
+  color: var(--text-primary);
+  background: var(--bg-main);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+
+.project-picker {
+  margin-bottom: 27px;
+}
+
+.project-picker .sidebar-label {
+  margin: 0 12px;
+}
+
+.primary-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* =========================================
    12. TABLET RESPONSIVENESS
 ========================================= */
 
@@ -721,7 +780,6 @@ a {
   }
 
   .user-details,
-  .profile-arrow,
   .topbar-divider {
     display: none;
   }

@@ -45,8 +45,17 @@ def test_login_me_and_logout(browser, user):
     me = browser.get("/api/auth/me").json()
     assert (me["username"], me["role"]) == ("asha", "auditor")
     assert me["organization"]["name"] == "Kestrel Supply Co."
+    assert me["permissions"]["risk"] == ["view", "create", "edit"]
+    assert me["permissions"]["project"] == ["view"]
     assert post(browser, "logout").status_code == 204
     assert browser.get("/api/auth/me").status_code == 401
+
+
+def test_no_permissions_without_an_organization(client, user):
+    user.organization = None
+    user.save()
+    client.force_login(user)
+    assert client.get("/api/auth/me").json()["permissions"] == {}
 
 
 def test_wrong_password(browser, user):

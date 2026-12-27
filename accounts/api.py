@@ -7,7 +7,7 @@ from ninja.errors import HttpError
 from ninja.utils import check_csrf
 
 from .models import HistoryEntry, User
-from .permissions import require
+from .permissions import permissions_of, require
 from .services import visible
 
 router = Router()
@@ -31,6 +31,12 @@ class UserOut(Schema):
     last_name: str
     role: User.Role
     organization: OrganizationOut | None
+    # For example {"risk": ["view", "create", "edit"]}
+    permissions: dict[str, list[str]]
+
+    @staticmethod
+    def resolve_permissions(user):
+        return permissions_of(user)
 
 
 class CsrfOut(Schema):
