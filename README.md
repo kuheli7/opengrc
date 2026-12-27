@@ -37,6 +37,11 @@ The second company, Blue Heron Clinics, has the same users with `blueheron_` in 
 
 After you pull new code, run `docker compose up --build`.
 
+The demo command does nothing if the companies are already there. To load them again, empty your local database first. This also deletes anything you added yourself:
+
+    docker compose down -v
+    docker compose up
+
 No `.env` file is needed to start. To use the AI features, copy `.env.example` to `.env` and add your free Groq key. Never commit `.env`.
 
 ### Add your own organization
@@ -46,6 +51,7 @@ Create a login for the admin page with `docker compose exec web python manage.py
 ## Read more
 
 - [User guide](docs/user-guide.md): who can do what, and an audit step by step
+- [Permissions](docs/permissions.md): every role and record in one table
 - [Audit rules](docs/rules.md): sign-offs and project settings
 - [CSV checks](docs/csv-checks.md): the 6 checks and the files they need
 - [API guide](docs/api.md): how the screens call Django

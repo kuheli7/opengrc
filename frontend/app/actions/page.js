@@ -9,6 +9,9 @@ import { useApi } from "../../lib/useApi";
 import { usePeople } from "../../lib/usePeople";
 import ActionItem from "./ActionItem";
 
+// Django sorts them by due date. What is finished needs no attention, so it goes to the end.
+const doneLast = (a, b) => (a.status === "done") - (b.status === "done");
+
 export default function ActionsPage() {
   const { user } = useUser();
   const { label, inProject } = useProject();
@@ -59,7 +62,7 @@ export default function ActionsPage() {
               </label>
 
               <ul>
-                {rows.filter(filters[filter][1]).map((action) => (
+                {rows.filter(filters[filter][1]).sort(doneLast).map((action) => (
                   <ActionItem
                     key={action.id}
                     action={action}
