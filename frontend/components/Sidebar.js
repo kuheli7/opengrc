@@ -33,6 +33,13 @@ export const navigation = [
     ],
   },
   {
+    title: "REPORT",
+    items: [
+      { name: "Report", needs: "project", href: "/report", icon: "▥" },
+      { name: "History", needs: "historyentry", href: "/history", icon: "◷" },
+    ],
+  },
+  {
     title: "CONFIGURATION",
     items: [
       { name: "Settings", needs: "projecttype", href: "/settings", icon: "⚙" },
