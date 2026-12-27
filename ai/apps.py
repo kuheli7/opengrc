@@ -13,4 +13,3 @@ class AiConfig(AppConfig):
             risk_control_drafter,
             test_step_drafter,
         )
-

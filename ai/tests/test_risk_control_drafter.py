@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 
 from ai.risk_control_drafter import check_output
 

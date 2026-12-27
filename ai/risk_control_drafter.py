@@ -135,9 +135,7 @@ def check_output(output, inputs):
         seen_titles.add(normalized_title)
 
         if risk["rating"] not in ratings:
-            raise ValueError(
-                "Rating must be one of the project's configured levels"
-            )
+            raise ValueError("Rating must be one of the project's configured levels")
 
         controls = risk["controls"]
 
