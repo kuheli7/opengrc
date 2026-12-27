@@ -147,9 +147,13 @@ function Detail({ title, children }) {
   );
 }
 
+/** Still open after the end of its due date. */
+export function isLate(action) {
+  return action.status === "open" && new Date(`${action.due_date}T23:59:59`) < new Date();
+}
+
 function DueDate({ action }) {
   const due = new Date(`${action.due_date}T23:59:59`);
-  const late = action.status === "open" && due < new Date();
   const text = due.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-  return late ? <strong className="text-[var(--high)]">{text} (overdue)</strong> : text;
+  return isLate(action) ? <strong className="text-[var(--high)]">{text} (overdue)</strong> : text;
 }

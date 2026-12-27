@@ -31,6 +31,11 @@ The screens for steps 1 to 4 and step 6 are being built.
 
 Pick the project at the top of the menu. Every page then shows that project, in its own words. If your organization calls issues "Findings", the menu and the pages say "Findings" too.
 
+## Dashboard
+
+- **The cards at the top** and **Recent Projects** count everything in your organization.
+- **Risk Overview** and **Pending Activities** are about the project you chose. Pending Activities lists only what your role can do next, such as fixes to review or tests without a result. Choose one to open its page.
+
 ## Issues
 
 1. Open **Issues** and choose **+ New issue**.
@@ -48,14 +53,14 @@ Late actions are shown in red. People with an email address get one email a day 
 
 ## Report
 
-The **Report** page (http://localhost:3000/report) shows how far the audit is. An Admin or a Project Manager writes the summary there. To point to a record, write its reference, such as [T1], [I2] or [A3].
+The **Report** page shows how far the audit is. An Admin or a Project Manager writes the summary there. To point to a record, write its reference, such as [T1], [I2] or [A3].
 
 - **Download Word** gives the audit report, with the summary first.
 - **Download Excel** gives all the tables, one on each sheet.
 
 ## History
 
-The **History** page (http://localhost:3000/history) shows who changed what and when, with the old and new values. Nothing disappears: only evidence can be deleted, and the history still shows who added it and who deleted it.
+The **History** page shows who changed what and when, with the old and new values. Nothing disappears: only evidence can be deleted, and the history still shows who added it and who deleted it.
 
 ## Good to know
 
