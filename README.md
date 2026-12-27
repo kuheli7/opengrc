@@ -6,9 +6,9 @@ Project -> Objectives -> Risks and Controls -> Control Tests (samples with evide
 
 The core app works fully without AI. AI only suggests; a person accepts or edits every output before it is saved.
 
-**Status:** you can log in, work on issues and actions, write the summary, download the Word and Excel report, and see the full history. Projects, objectives, risks, controls, tests, sign-offs, evidence and the CSV checks work through the API, and their screens are being built. Search and the AI features are not ready yet.
+**Status:** you can log in, see the dashboard, work on issues and actions, write the summary, download the Word and Excel report, and see the full history. Projects, objectives, risks, controls, tests, sign-offs, evidence and the CSV checks work through the API, and their screens are being built. Search and the AI features are not ready yet.
 
-For now, some menu links do not open, and the home page, Evidence and Flags show sample data.
+For now, some links do not open, and Evidence and Flags show sample data.
 
 ## Run it
 
