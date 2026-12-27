@@ -31,7 +31,7 @@ The login, the CSRF header and the error messages are already handled. Use these
 
 Without `Form`, catch the error yourself: `error.message` is ready to show, and `error.fields.title` is the message for one field.
 
-**More pieces.** `Loaded` shows "Loading…", the error or the empty text for a list. `Rating` colors a rating by its place on the project's scale. `usePeople()` gives the people for choosing an owner or tester. The issues and actions screens (`frontend/app/issues`, `frontend/app/actions`) use all of them.
+**More pieces.** `Loaded` shows "Loading…", the error or the empty text for a list. `Rating` colors a rating by its place on the project's scale. `usePeople()` gives the people for choosing an owner or tester. `HistoryList` shows who changed what, for a project or for one record: `<HistoryList path="/history?model=risk&object_id=3" />`. `AuditProgress` shows how far the chosen project is. The issues and actions screens (`frontend/app/issues`, `frontend/app/actions`) use all of them.
 
 **Upload a file.** Pass the form data as it is.
 
