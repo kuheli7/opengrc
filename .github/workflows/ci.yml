@@ -82,7 +82,10 @@ jobs:
           mine=$(curl -fsS -b cookies $APP/api/projects | jq -r '.[0].id')
           curl -fsS -b cookies -o /dev/null $APP/api/projects/$mine/export.docx
           # The second company's project has to be "not found".
-          other=$(docker compose exec -T web python manage.py shell -v0 -c "from audits.models import Project; print(Project.objects.get(organization__name='Blue Heron Clinics').pk)" | tr -d '\r')
+          other=$(docker compose exec -T web python manage.py shell -v0 -c "from audits.models import Project; print(Project.objects.filter(organization__name='Blue Heron Clinics').values_list('pk', flat=True).first())" | tr -d '\r')
+          echo "mine=$mine other=$other"
+          test "$mine" -gt 0
+          test "$other" -gt 0
           test "$other" != "$mine"
           test "$(curl -s -b cookies -o /dev/null -w '%{http_code}' $APP/api/projects/$other)" = 404
       - if: failure()

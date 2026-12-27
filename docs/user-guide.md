@@ -20,12 +20,12 @@ If your role cannot do something, the button is not shown.
 2. **Objectives, risks and controls.** What the audit wants to find out, what could go wrong, and what should prevent it.
 3. **Control tests.** The Auditor picks samples, adds evidence and records the result of each one, then gives the test a result: passed or failed.
 4. **CSV checks.** Upload lists of payments, vendors, employees or accounts. Six checks mark possible problems, such as an invoice paid twice. An auditor confirms or rejects each one.
-5. **Sign-off.** The Project Manager signs off the finished test.
-6. **Issues.** Every failed test needs an issue, or a reason why there is none.
+5. **Issues.** The Auditor writes an issue for each problem.
+6. **Sign-off.** The Project Manager signs off the finished test. A failed test first needs an issue, or a reason why there is none.
 7. **Actions.** Each issue gets actions, with one person and a due date for each.
 8. **Report.** The Project Manager writes the summary and downloads the report.
 
-The screens for steps 1 to 5 are being built.
+The screens for steps 1 to 4 and step 6 are being built.
 
 ## Choose a project
 
