@@ -65,6 +65,7 @@ function Overview() {
   const tests = rows.map((test) => ({
     id: test.id,
     project_id: projectOf.get(test.control_id),
+    tester_id: test.tester_id,
     finished: test.result !== "not_concluded",
     signed: signed.has(test.id),
   }));
@@ -266,12 +267,14 @@ function Pending({ issues, actions, tests, flags }) {
   const fixes = ownActions.filter((a) => a.status === "submitted" && a.submitted_by_id !== user.id);
   const withAction = new Set(ownActions.map((action) => action.issue_id));
   const noAction = ownIssues.filter((i) => i.status === "open" && !withAction.has(i.id));
+  // Nobody can sign off their own test.
+  const toSign = ownTests.filter((t) => t.finished && !t.signed && t.tester_id !== user.id);
   const openFlags = flags.filter((flag) => flag.status === "open" && testIds.has(flag.test_id));
 
   const items = [
-    [true, mine, `Your ${many("action").toLowerCase()}`, "to finish", "/actions", late && `${late} overdue`],
+    [can("submit", "action"), mine, `Your ${many("action").toLowerCase()}`, "to finish", "/actions", late && `${late} overdue`],
     [can("review", "action"), fixes, "Fixes", "waiting for your review", "/actions"],
-    [can("sign_off", "controltest"), ownTests.filter((t) => t.finished && !t.signed), "Sign-offs", "waiting", "/signoffs"],
+    [can("sign_off", "controltest"), toSign, "Sign-offs", "waiting", "/signoffs"],
     [can("edit", "controltest"), ownTests.filter((t) => !t.finished), many("test"), "without a result", "/testing"],
     [can("edit", "flag"), openFlags, "Flags", "to confirm or reject", "/flags"],
     [can("create", "action"), noAction, many("issue"), `without ${many("action").toLowerCase()}`, "/issues"],
