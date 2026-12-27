@@ -16,10 +16,13 @@ export const PARTS = [
 /** Adds an issue, or edits the one you give it. */
 export default function IssueForm({ issue, onSaved, onCancel }) {
   const { project, label } = useProject();
-  const tests = useTestNames();
+  const tests = useTestNames().map((test) => [test.id, test.name]);
+  // Keep the link even if the tests did not load.
+  if (issue?.test_id && !tests.some(([id]) => id === issue.test_id)) {
+    tests.push([issue.test_id, "The current one"]);
+  }
 
-  async function save(values) {
-    const body = { ...values, test_id: values.test_id || null };
+  async function save(body) {
     const saved = issue
       ? await api(`/issues/${issue.id}`, { method: "PATCH", body })
       : await api("/issues", { method: "POST", body: { ...body, project_id: project.id } });
@@ -45,7 +48,7 @@ export default function IssueForm({ issue, onSaved, onCancel }) {
           label={label("test")}
           name="test_id"
           empty="Not from a test"
-          options={tests.map((test) => [test.id, test.name])}
+          options={tests}
           defaultValue={issue?.test_id ?? ""}
         />
       </div>

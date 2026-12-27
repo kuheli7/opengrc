@@ -59,13 +59,20 @@ function readValues(form) {
   const values = {};
   for (const box of form.elements) {
     if (!box.name) continue;
-    const value = box.type === "number" && box.value ? box.valueAsNumber : box.value;
+    const value = readValue(box);
     // "custom.cost" becomes values.custom.cost, the way Django expects it.
     const [name, key] = box.name.split(".");
     if (key) values[name] = { ...values[name], [key]: value };
     else values[name] = value;
   }
   return values;
+}
+
+function readValue(box) {
+  if (box.type === "number" && box.value) return box.valueAsNumber;
+  // Django wants null for a date, number or choice that is left empty.
+  const canBeNull = ["date", "number", "select-one"].includes(box.type);
+  return canBeNull && !box.value ? null : box.value;
 }
 
 /** One line of text, or several with `long`. Takes everything an <input> takes. */

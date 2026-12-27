@@ -27,6 +27,8 @@ The login, the CSRF header and the error messages are already handled. Use these
       <CustomFields settings={project.settings} kind="risk" />
     </Form>
 
+`Form` does not read checkboxes, files or lists where you can choose several, such as the risks of a control. Keep those in your own `useState` and add them in `save`.
+
 Without `Form`, catch the error yourself: `error.message` is ready to show, and `error.fields.title` is the message for one field.
 
 **More pieces.** `Loaded` shows "Loading…", the error or the empty text for a list. `Rating` colors a rating by its place on the project's scale. `usePeople()` gives the people for choosing an owner or tester. The issues and actions screens (`frontend/app/issues`, `frontend/app/actions`) use all of them.

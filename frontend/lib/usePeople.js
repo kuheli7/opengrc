@@ -9,12 +9,14 @@ import { useApi } from "./useApi";
  */
 export function usePeople() {
   const { user, can } = useUser();
-  const { data: people = [] } = useApi(can("view", "user") ? "/users" : null);
+  const { data: people = [], loading } = useApi(can("view", "user") ? "/users" : null);
 
   function nameOf(id) {
     if (id === user.id) return "You";
+    if (loading) return "";
     const person = people.find((p) => p.id === id);
-    return person ? fullName(person) : "";
+    // A Business User cannot see the list of people.
+    return person ? fullName(person) : "Someone else";
   }
 
   return { people, nameOf };
