@@ -28,10 +28,11 @@ export function useUser() {
   return useContext(SessionContext).user;
 }
 
-/** const { project, label } = useProject();
+/** const { project, label, inProject } = useProject();
  *
  * project is the one chosen in the sidebar, or null if there are none.
  * label("risk", "many") is the project's own word for risks.
+ * inProject("/risks") is the address of the risks in this project, for useApi.
  */
 export function useProject() {
   return useContext(SessionContext).project;
@@ -47,6 +48,8 @@ function LoggedIn({ children }) {
   const user = me.data;
   const can = (action, model) => user?.permissions[model]?.includes(action) ?? false;
   const list = useApi(can("view", "project") ? "/projects" : null);
+  // A Business User cannot open projects, so their issues say which words the project uses.
+  const issues = useApi(!can("view", "project") && can("view", "issue") ? "/issues" : null);
   const [chosen, setChosen] = useState(savedProject);
 
   if (me.error || list.error) {
@@ -58,7 +61,7 @@ function LoggedIn({ children }) {
       </Message>
     );
   }
-  if (me.loading || list.loading) return <Message text="Loading…" />;
+  if (me.loading || list.loading || issues.loading) return <Message text="Loading…" />;
   if (!user.organization) {
     return (
       <Message text="Your account is not in an organization yet. Ask your admin to add you.">
@@ -71,7 +74,12 @@ function LoggedIn({ children }) {
 
   const projects = list.data ?? [];
   const project = projects.find((p) => p.id === chosen) ?? projects[0] ?? null;
-  const labels = project?.settings.labels ?? DEFAULT_LABELS;
+  const labels = project?.settings.labels ?? issues.data?.[0]?.labels ?? DEFAULT_LABELS;
+
+  function inProject(path) {
+    if (project) return `${path}?project=${project.id}`;
+    return can("view", "project") ? null : path;
+  }
 
   function choose(id) {
     localStorage.setItem("project", id);
@@ -84,6 +92,7 @@ function LoggedIn({ children }) {
       project,
       projects,
       choose,
+      inProject,
       label: (name, form = "one") => labels[name][form],
       reloadProjects: list.reload,
     },

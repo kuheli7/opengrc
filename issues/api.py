@@ -2,6 +2,7 @@ from datetime import date
 
 from ninja import Router, Schema
 
+from config.schemas import Label
 from opengrc.crud import crud
 
 from . import services
@@ -26,6 +27,12 @@ class IssueIn(Schema):
 
 class IssueOut(IssueIn):
     id: int
+    # The project's own words. A Business User cannot open the project to read them there.
+    labels: dict[str, Label]
+
+    @staticmethod
+    def resolve_labels(issue):
+        return issue.project.settings.labels
 
 
 class ActionIn(Schema):
@@ -40,12 +47,14 @@ class ActionOut(ActionIn):
     id: int
     status: Action.Status
     fix_note: str
+    fix_proof: str
     submitted_by_id: int | None
     rejected_reason: str
 
 
 class SubmitIn(Schema):
     note: str
+    proof: str = ""
 
 
 class ReviewIn(Schema):
@@ -60,7 +69,7 @@ crud(router, "/actions", Action, ActionIn, ActionOut)
 @router.post("/actions/{int:pk}/submit", response=ActionOut)
 def submit_fix(request, pk: int, data: SubmitIn):
     """The fix is ready to be checked."""
-    return services.submit_fix(request.user, pk, data.note)
+    return services.submit_fix(request.user, pk, data.note, data.proof)
 
 
 @router.post("/actions/{int:pk}/review", response=ActionOut)
