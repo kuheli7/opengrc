@@ -1,3 +1,5 @@
+import hashlib
+
 from django.core.exceptions import ValidationError
 from django.db import models
 
@@ -15,6 +17,7 @@ class Evidence(OrgModel):
     )
     title = models.CharField(max_length=200)
     file = models.FileField(upload_to="evidence/")
+    sha256 = models.CharField(max_length=64, blank=True, editable=False)
 
     class Meta:
         ordering = ["id"]
@@ -29,6 +32,11 @@ class Evidence(OrgModel):
     def clean(self):
         if self.sample and self.sample.test_id != self.test_id:
             raise ValidationError({"sample": "This sample belongs to another test"})
+        if self.file and not self.file._committed:
+            digest = hashlib.sha256()
+            for chunk in self.file.chunks():
+                digest.update(chunk)
+            self.sha256 = digest.hexdigest()
 
     def after_change(self, user, reason):
         self.test.after_change(user, reason)
