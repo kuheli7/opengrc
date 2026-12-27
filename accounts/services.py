@@ -58,6 +58,8 @@ def save(user, obj, event, **values):
     old, links = {}, {}
     for name, value in values.items():
         field = obj._meta.get_field(name)
+        if isinstance(value, str):
+            value = value.strip()  # so a title of only spaces counts as empty
         if value is None and not field.null:
             raise ValidationError({name: "This cannot be empty"})
         if field.many_to_many:

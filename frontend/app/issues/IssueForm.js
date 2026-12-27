@@ -1,0 +1,73 @@
+"use client";
+
+import { Choice, CustomFields, Form, Text } from "../../components/Form";
+import { useProject, useUser } from "../../components/Session";
+import { api } from "../../lib/api";
+import { useApi } from "../../lib/useApi";
+
+export const PARTS = [
+  ["condition", "Condition", "what we found"],
+  ["criteria", "Criteria", "what should happen"],
+  ["cause", "Cause", "why it happened"],
+  ["effect", "Effect", "why it matters"],
+  ["recommendation", "Recommendation", "what to do about it"],
+];
+
+/** Adds an issue, or edits the one you give it. */
+export default function IssueForm({ issue, onSaved, onCancel }) {
+  const { project, label } = useProject();
+  const tests = useTestNames();
+
+  async function save(values) {
+    const body = { ...values, test_id: values.test_id || null };
+    const saved = issue
+      ? await api(`/issues/${issue.id}`, { method: "PATCH", body })
+      : await api("/issues", { method: "POST", body: { ...body, project_id: project.id } });
+    onSaved(saved);
+  }
+
+  return (
+    <Form save={save} onCancel={onCancel}>
+      <Text label="Title" name="title" required maxLength={200} defaultValue={issue?.title} />
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Choice
+          label="Severity"
+          name="severity"
+          required
+          empty="Choose"
+          options={project.settings.severities.map((s) => [s, s])}
+          defaultValue={issue?.severity ?? ""}
+        />
+        <Choice
+          // The list arrives later, so start again with the right one chosen.
+          key={tests.length}
+          label={label("test")}
+          name="test_id"
+          empty="Not from a test"
+          options={tests.map((test) => [test.id, test.name])}
+          defaultValue={issue?.test_id ?? ""}
+        />
+      </div>
+
+      {PARTS.map(([name, title, hint]) => (
+        <Text key={name} long label={title} hint={hint} name={name} defaultValue={issue?.[name]} />
+      ))}
+
+      <CustomFields settings={project.settings} kind="issue" values={issue?.custom} />
+    </Form>
+  );
+}
+
+/** This project's tests, named after their control: "Invoice match, Initial testing (failed)". */
+export function useTestNames() {
+  const { inProject } = useProject();
+  const { can } = useUser();
+  const { data: tests = [] } = useApi(can("view", "controltest") ? inProject("/tests") : null);
+  const { data: controls = [] } = useApi(can("view", "control") ? inProject("/controls") : null);
+  return tests.map((test) => {
+    const control = controls.find((c) => c.id === test.control_id);
+    const result = test.result.replace("_", " ");
+    return { ...test, name: `${control?.title ?? ""}, ${test.round} (${result})` };
+  });
+}

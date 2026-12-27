@@ -45,7 +45,8 @@ class Issue(OrgModel):
             raise ValidationError({"test": "This test belongs to another project"})
         if self.pk and self.status == self.Status.CLOSED:
             if self.actions.exclude(status=Action.Status.DONE).exists():
-                raise ValidationError({"status": "Finish all its actions first"})
+                actions = self.project.settings.labels["action"].many.lower()
+                raise ValidationError({"status": f"Finish all its {actions} first"})
 
 
 class Action(OrgModel):
@@ -67,7 +68,8 @@ class Action(OrgModel):
 
     # Only issues/services.py changes these.
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.OPEN)
-    fix_note = models.TextField(blank=True)
+    fix_note = models.TextField(blank=True, help_text="What was done")
+    fix_proof = models.TextField(blank=True, help_text="A record that shows it was done")
     submitted_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, models.PROTECT, null=True, blank=True, related_name="+"
     )

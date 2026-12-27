@@ -4,27 +4,32 @@ All endpoints, with their fields, are listed at http://localhost:8000/api/docs w
 
 ## 1. In a screen
 
-The login, the CSRF header and the error messages are already handled. Use these three:
+The login, the CSRF header and the error messages are already handled. Use these:
 
     import { api } from "../../lib/api";
     import { useApi } from "../../lib/useApi";
     import { useProject, useUser } from "../../components/Session";
+    import { Choice, CustomFields, Form, Text } from "../../components/Form";
 
-**Show data.** `project` is the one chosen in the sidebar, or `null` if there are none. The list loads again when it changes. A Business User never has a project, so for them load `/issues` and `/actions` without it.
+**Show data.** `project` is the one chosen in the sidebar, or `null` if there are none. `inProject` gives the address for that project, so the list loads again when it changes. A Business User never has a project, and `inProject` handles that too.
 
-    const { project, label } = useProject();
-    const { data, error, loading, reload } = useApi(project && `/risks?project=${project.id}`);
+    const { project, label, inProject } = useProject();
+    const { data, error, loading, reload } = useApi(inProject("/risks"));
 
 **Use the project's own words and scales.** `label("risk")` gives "Risk" and `label("risk", "many")` gives "Risks", or whatever this project calls them. The names are `project`, `objective`, `risk`, `control`, `test`, `sample`, `issue` and `action`. The scales, rounds and custom fields are in `project.settings`.
 
-**Save.** `error.message` is ready to show. `error.fields.title` is the message for one field.
+**Save.** `Form` sends the values, shows what Django says is wrong and marks the field. `CustomFields` adds the project's own fields.
 
-    try {
-      await api("/risks", { method: "POST", body: { objective_id: 1, title, rating } });
-      reload();
-    } catch (error) {
-      setError(error.message);
-    }
+    <Form save={(values) => api("/risks", { method: "POST", body: values })} onCancel={close}>
+      <Text label="Title" name="title" required />
+      <Text long label="Description" name="description" />
+      <Choice label="Rating" name="rating" options={project.settings.risk_ratings.map((r) => [r, r])} />
+      <CustomFields settings={project.settings} kind="risk" />
+    </Form>
+
+Without `Form`, catch the error yourself: `error.message` is ready to show, and `error.fields.title` is the message for one field.
+
+**More pieces.** `Loaded` shows "Loading…", the error or the empty text for a list. `Rating` colors a rating by its place on the project's scale. `usePeople()` gives the people for choosing an owner or tester. The issues and actions screens (`frontend/app/issues`, `frontend/app/actions`) use all of them.
 
 **Upload a file.** Pass the form data as it is.
 

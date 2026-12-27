@@ -44,7 +44,8 @@ def test_fix_is_submitted_rejected_and_then_accepted(pm, auditor, issue, action)
     assert (back["status"], back["rejected_reason"]) == ("open", "No proof")
     assert pm.post(f"{path}/review", accept=True).status_code == 422
 
-    auditor.post(f"{path}/submit", note="Proof added")
+    again = auditor.post(f"{path}/submit", note="Proof added", proof="Rule is ON").json()
+    assert (again["fix_note"], again["fix_proof"]) == ("Proof added", "Rule is ON")
     assert pm.post(f"{path}/review", accept=True).json()["status"] == "done"
     assert pm.patch(f"/issues/{issue}", status="closed").status_code == 200
     events = [e["event"] for e in pm.get("/history", model="action").json()]
@@ -54,6 +55,13 @@ def test_fix_is_submitted_rejected_and_then_accepted(pm, auditor, issue, action)
 def test_nobody_reviews_their_own_fix(pm, action):
     pm.post(f"/actions/{action}/submit", note="Done by me")
     assert pm.post(f"/actions/{action}/review", accept=True).status_code == 422
+
+
+def test_a_title_of_only_spaces_is_refused(pm, issue):
+    assert pm.patch(f"/issues/{issue}", title="   ").status_code == 422
+    assert pm.patch(f"/issues/{issue}", title=" Paid three times ").json()["title"] == (
+        "Paid three times"
+    )
 
 
 def test_status_cannot_be_changed_by_editing(pm, action):
@@ -83,7 +91,7 @@ def test_business_user_sees_and_submits_only_their_own_actions(api_as, pm, issue
 
     assert [a["id"] for a in owner.get("/actions").json()] == own
     assert [i["id"] for i in owner.get("/issues").json()] == [issue]
-    assert owner.get(f"/issues/{issue}").status_code == 200
+    assert owner.get(f"/issues/{issue}").json()["labels"]["issue"]["one"] == "Issue"
 
     # Someone else's action does not exist for them.
     assert owner.get(f"/actions/{action}").status_code == 404
