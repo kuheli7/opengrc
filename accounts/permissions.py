@@ -27,6 +27,7 @@ RULES = {
     "signoff": {"view": READERS},
     "sample": AUDIT_WORK,
     "evidence": {**AUDIT_WORK, "delete": EDITORS},
+    "flag": AUDIT_WORK,
     "issue": AUDIT_WORK,
     "action": {
         **AUDIT_WORK,
