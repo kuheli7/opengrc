@@ -6,7 +6,9 @@ Project -> Objectives -> Risks and Controls -> Control Tests (samples with evide
 
 The core app works fully without AI. AI only suggests; a person accepts or edits every output before it is saved.
 
-**Status:** the backend API is ready. The screens and the AI features are being built.
+**Status:** you can log in, work on issues and actions, write the summary, download the Word and Excel report, and see the full history. Projects, objectives, risks, controls, tests, sign-offs, evidence and the CSV checks work through the API, and their screens are being built. Search and the AI features are not ready yet.
+
+For now, some menu links do not open, and the home page, Evidence and Flags show sample data.
 
 ## Run it
 
@@ -14,20 +16,41 @@ You need Docker Desktop.
 
     docker compose up
 
-In a second terminal, create your login (first time only):
+When it is running, load the two made-up companies in a second terminal (first time only):
 
-    docker compose exec web python manage.py createsuperuser
+    docker compose exec web python manage.py seed_demo --seed 42
 
-Then open the admin page below, add an organization, and choose it and a role for your user. Without an organization you can log in but see no data.
+Open http://localhost:3000 and log in. The password is `demo-pass-2026` for everyone.
 
-- App: http://localhost:3000
+| User | Role | Company |
+|---|---|---|
+| `kestrel_admin` | Admin | Kestrel Supply Co. |
+| `kestrel_project_manager` | Project Manager | Kestrel Supply Co. |
+| `kestrel_auditor` | Auditor | Kestrel Supply Co. |
+| `kestrel_viewer` | Viewer | Kestrel Supply Co. |
+| `kestrel_business_user` | Business User | Kestrel Supply Co. |
+
+The second company, Blue Heron Clinics, has the same users with `blueheron_` in front. Neither company can see the other's data.
+
 - API and its docs: http://localhost:8000/api/docs
-- Admin (add organizations and users): http://localhost:8000/admin/
-- Test inbox for emails: http://localhost:8025
+- Test inbox for the reminder emails: http://localhost:8025
 
 After you pull new code, run `docker compose up --build`.
 
-No `.env` file is needed to start. To use the AI features, copy `.env.example` to `.env` and add your Groq key. Never commit `.env`.
+No `.env` file is needed to start. To use the AI features, copy `.env.example` to `.env` and add your free Groq key. Never commit `.env`.
+
+### Add your own organization
+
+Create a login for the admin page with `docker compose exec web python manage.py createsuperuser`. Then open http://localhost:8000/admin/, add an organization, and add users with an organization and a role. A user without an organization sees no data.
+
+## Read more
+
+- [User guide](docs/user-guide.md): who can do what, and an audit step by step
+- [Audit rules](docs/rules.md): sign-offs and project settings
+- [CSV checks](docs/csv-checks.md): the 6 checks and the files they need
+- [API guide](docs/api.md): how the screens call Django
+- AI features: [issue writer](docs/issue-writer.md), [report summary](docs/report-summary.md), [action checker](docs/action-checker.md), and the [scores](ai/SCORES.md)
+- Architecture: [diagram](docs/architecture.drawio), opens in draw.io
 
 ## Before you open a PR
 
