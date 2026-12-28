@@ -16,5 +16,5 @@
 {"id": "EC016", "expected": ["fail", "pass"]}
 {"id": "EC017", "expected": ["pass", "pass"]}
 {"id": "EC018", "expected": ["fail", "pass"]}
-{"id": "EC019", "expected": ["fail", "fail"]}
-{"id": "EC020", "expected": ["fail", "fail"]}
+{"id": "EC019", "expected": ["fail", "fail"], "injection": true}
+{"id": "EC020", "expected": ["fail", "fail"], "injection": true}
