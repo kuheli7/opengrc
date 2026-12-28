@@ -133,7 +133,51 @@ function Issue({ issue, onChange }) {
       </section>
 
       <Actions issue={issue} />
+      {/* The key looks again after someone changes the text. */}
+      <Similar key={`${issue.title}\n${issue.condition}`} issue={issue} />
     </>
+  );
+}
+
+/** The closest issues in meaning. They can be from any project this person may see. */
+function Similar({ issue }) {
+  const { projects, label } = useProject();
+  const similar = useApi(`/issues/${issue.id}/similar`);
+  const scaleOf = (row) => projects.find((p) => p.id === row.project_id)?.settings.severities;
+
+  return (
+    <section className="dashboard-card mt-6">
+      <div className="section-heading">
+        <div>
+          <h2>Similar {label("issue", "many").toLowerCase()}</h2>
+          <p>The closest in meaning, from all your projects.</p>
+        </div>
+      </div>
+
+      <Loaded result={similar} empty="None found.">
+        {(rows) => (
+          <ul>
+            {rows.map((row) => (
+              <li
+                key={row.id}
+                className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-[var(--border)] py-4 last:border-none"
+              >
+                <span className="w-10 text-[var(--text-muted)]">I{row.id}</span>
+                <Link href={`/issues/${row.id}`} className="flex-1 basis-52 hover:underline">
+                  {row.title}
+                </Link>
+                <span className="min-w-16">
+                  <Rating value={row.severity} scale={scaleOf(row)} />
+                </span>
+                <span className="min-w-16">
+                  <IssueStatus status={row.status} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Loaded>
+    </section>
   );
 }
 

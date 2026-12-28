@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { DraftBar, useDraft } from "../../components/AiDraft";
 import AuditProgress from "../../components/AuditProgress";
 import DashboardLayout from "../../components/DashboardLayout";
 import { Form, Text } from "../../components/Form";
@@ -66,6 +67,7 @@ function Summary() {
   // The project in the sidebar may be older than what someone else wrote just now.
   const latest = useApi(`/projects/${project.id}`);
   const summary = latest.data;
+  const ai = useDraft("summary_");
 
   const parts = [
     ["summary_overview", "Overview", "how the audit went"],
@@ -82,6 +84,12 @@ function Summary() {
       await api(`/projects/${project.id}`, { method: "PATCH", body });
       latest.reload();
     }
+    await ai.saved(values);
+    setEditing(false);
+  }
+
+  function cancel() {
+    ai.reject();
     setEditing(false);
   }
 
@@ -100,10 +108,12 @@ function Summary() {
       </div>
 
       {editing ? (
-        <Form save={save} onCancel={() => setEditing(false)}>
-          <p className="text-sm text-[var(--text-secondary)]">
-            To point to a record, write its reference, such as [T1], [I2] or [A3].
-          </p>
+        <Form save={save} onCancel={cancel}>
+          <DraftBar ai={ai} path={`/projects/${project.id}/summary-draft`}>
+            <p className="text-sm text-[var(--text-secondary)]">
+              To point to a record, write its reference, such as [T1], [I2] or [A3].
+            </p>
+          </DraftBar>
           {parts.map(([name, title, hint]) => (
             <Text
               key={name}
