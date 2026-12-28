@@ -78,7 +78,11 @@ export default function RiskForm({
         )}
       />
 
-      <CustomFields settings={project?.settings} kind="risk" />
+      <CustomFields
+        settings={project?.settings}
+        kind="risk"
+        values={initial?.custom}
+      />
     </Form>
   );
 }

@@ -98,6 +98,7 @@ export default function TestingPage() {
           </div>
 
           <TestForm
+            key={editingTest?.id ?? "new"}
             test={editingTest}
             onSaved={() => {
               setAddingTest(false);
@@ -220,6 +221,7 @@ export default function TestingPage() {
                             </h3>
 
                             <SampleForm
+                              key={editingSample?.id ?? "new"}
                               sample={editingSample}
                               testId={selected.id}
                               onSaved={() => {

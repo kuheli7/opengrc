@@ -132,7 +132,7 @@ export default function ProjectForm({ initial, onSaved, onCancel }) {
 
           <CustomFields
             key={selectedType.id}
-            settings={selectedType.settings}
+            settings={initial?.settings ?? selectedType.settings}
             kind="project"
             values={initial?.custom ?? {}}
           />

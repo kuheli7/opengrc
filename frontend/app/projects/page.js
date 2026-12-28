@@ -48,6 +48,7 @@ export default function ProjectsPage() {
           </div>
 
           <ProjectForm
+            key="new"
             onSaved={handleSaved}
             onCancel={() => setAdding(false)}
           />
@@ -61,6 +62,7 @@ export default function ProjectsPage() {
           </div>
 
           <ProjectForm
+            key={editing.id}
             initial={editing}
             onSaved={handleSaved}
             onCancel={() => setEditing(null)}

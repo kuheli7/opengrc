@@ -118,6 +118,7 @@ export default function RisksControlsPage() {
                 >
                   {(rows) => (
                     <RiskForm
+                      key={editingRisk?.id ?? "new"}
                       project={project}
                       objectives={rows}
                       initial={editingRisk}
@@ -229,6 +230,7 @@ export default function RisksControlsPage() {
                 >
                   {(rows) => (
                     <ControlForm
+                      key={editingControl?.id ?? "new"}
                       project={project}
                       risks={rows}
                       initial={editingControl}

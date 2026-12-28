@@ -64,6 +64,7 @@ export default function ObjectivesPage() {
               </div>
 
               <ObjectiveForm
+                key="new"
                 projectId={project.id}
                 onSaved={handleSaved}
                 onCancel={() => setAdding(false)}
@@ -78,6 +79,7 @@ export default function ObjectivesPage() {
               </div>
 
               <ObjectiveForm
+                key={editing.id}
                 projectId={project.id}
                 initial={editing}
                 onSaved={handleSaved}
