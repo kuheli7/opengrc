@@ -83,6 +83,10 @@ def test_missing_attributes_fail():
 def test_missing_output_field_fails():
     with pytest.raises(ValueError, match="exactly steps and attributes"):
         check_output(
-            {"steps": "Review payment records.", "attributes": ["Approval exists"], "extra": "value"},
+            {
+                "steps": "Review payment records.",
+                "attributes": ["Approval exists"],
+                "extra": "value",
+            },
             {},
         )
