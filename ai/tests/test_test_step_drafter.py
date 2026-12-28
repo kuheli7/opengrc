@@ -60,6 +60,7 @@ def test_attributes_must_be_a_list():
     with pytest.raises(ValueError):
         check_output(reply(attributes="Approval exists"), {})
 
+
 def test_steps_must_be_a_string():
     with pytest.raises(ValueError, match="Testing steps are required"):
         check_output(reply(steps=123), {})

@@ -132,6 +132,7 @@ def test_invalid_requested_type_fails():
             {"type": "objective"},
         )
 
+
 def test_empty_risk_list_fails():
     with pytest.raises(ValueError, match="At least one risk"):
         check_output(risk_reply(risks=[]), RISK_INPUTS)
