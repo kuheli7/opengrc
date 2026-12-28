@@ -27,7 +27,11 @@ The login, the CSRF header and the error messages are already handled. Use these
       <CustomFields settings={project.settings} kind="risk" />
     </Form>
 
-`Form` does not read checkboxes, files or lists where you can choose several, such as the risks of a control. Keep those in your own `useState` and add them in `save`.
+For a list where you can choose several, use `MultiChoice`. It sends text, and nothing at all when nothing is ticked, so change it in `save`: `risks: (values.risks ?? []).map(Number)`.
+
+    <MultiChoice label="Risks" name="risks" options={risks.map((r) => [r.id, r.title])} selected={control?.risks} />
+
+`Form` does not read files.
 
 Without `Form`, catch the error yourself: `error.message` is ready to show, and `error.fields.title` is the message for one field.
 

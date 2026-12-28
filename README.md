@@ -6,7 +6,7 @@ Project -> Objectives -> Risks and Controls -> Control Tests (samples with evide
 
 The core app works fully without AI. AI only suggests; a person accepts or edits every output before it is saved.
 
-**Status:** you can log in, see the dashboard, add evidence, run the CSV checks, work on issues and actions, search, write the summary, download the Word and Excel report, and see the full history. Projects, objectives, risks, controls, tests and sign-offs work through the API. Their screens are being built, so for now those links do not open.
+**Status:** a whole audit works on the screens, from the project to the Word and Excel report. The Settings screen for project types is still being built, so for now that link does not open.
 
 The AI can draft an issue and the report summary, and an issue shows similar issues. The other AI features work through the API and are being added to the screens. Scores: [ai/SCORES.md](ai/SCORES.md).
 
