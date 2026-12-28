@@ -3,6 +3,7 @@
 import hashlib
 import importlib
 import json
+import math
 import os
 import sys
 import time
@@ -123,6 +124,30 @@ def report_summary(items, call):
     return text, "4/5, no wrong", not wrong and average >= 4, wrong
 
 
+def similar_issues(folder, embed=None):
+    """Local model only: is the right past issue in the closest three?"""
+    from ai import embeddings, similar
+
+    embed = embed or embeddings.embed
+    past = read_jsonl(Path(folder) / "issues.jsonl")
+    cases = read_jsonl(Path(folder) / "cases.jsonl")
+    answers = {a["id"]: a["expected"] for a in read_jsonl(Path(folder) / "answers.jsonl")}
+    vectors = embed([similar.issue_text(p["title"], p["condition"]) for p in past])
+
+    def cosine(a, b):
+        return sum(x * y for x, y in zip(a, b, strict=True)) / (math.hypot(*a) * math.hypot(*b))
+
+    wrong = []
+    for case, query in zip(cases, embed([c["text"] for c in cases]), strict=True):
+        ranked = sorted(range(len(past)), key=lambda i: cosine(query, vectors[i]), reverse=True)
+        if answers[case["id"]] not in [past[i]["id"] for i in ranked[:3]]:
+            wrong.append(case["id"])
+    right = len(cases) - len(wrong)
+    percent = 100 * right / len(cases)
+    text = f"{right}/{len(cases)} in top 3 ({percent:.0f}%)"
+    return text, "80%", percent >= 80, wrong
+
+
 FEATURES = {f.__name__: f for f in (action_checker, evidence_checker, issue_writer, report_summary)}
 
 
@@ -157,9 +182,13 @@ def save(name, text, mark, passed, wrong, path="ai/SCORES.md"):
 
 def main():
     name = sys.argv[1]
-    importlib.import_module(f"ai.{name}")
+    folder = f"ai/tests/{name}"
     try:
-        result = score(name, f"ai/tests/{name}")
+        if name == "similar_issues":
+            result = similar_issues(folder)
+        else:
+            importlib.import_module(f"ai.{name}")
+            result = score(name, folder)
     except Exception as exc:  # for example a rate limit
         sys.exit(f"Stopped: {exc}. Run it again later; finished cases are saved.")
     print(save(name, *result))
