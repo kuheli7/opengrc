@@ -131,3 +131,72 @@ def test_invalid_requested_type_fails():
             control_reply(),
             {"type": "objective"},
         )
+
+def test_empty_risk_list_fails():
+    with pytest.raises(ValueError, match="At least one risk"):
+        check_output(risk_reply(risks=[]), RISK_INPUTS)
+
+
+def test_risks_not_a_list_fails():
+    with pytest.raises(ValueError):
+        check_output(risk_reply(risks="invalid"), RISK_INPUTS)
+
+
+def test_missing_risk_description_fails():
+    output = risk_reply()
+    output["risks"][0]["description"] = ""
+
+    with pytest.raises(ValueError):
+        check_output(output, RISK_INPUTS)
+
+
+def test_risk_title_over_200_characters_fails():
+    output = risk_reply()
+    output["risks"][0]["title"] = "A" * 201
+
+    with pytest.raises(ValueError, match="200 characters"):
+        check_output(output, RISK_INPUTS)
+
+
+def test_missing_control_title_fails():
+    with pytest.raises(ValueError):
+        check_output(
+            control_reply(title=""),
+            CONTROL_INPUTS,
+        )
+
+
+def test_control_title_over_200_characters_fails():
+    with pytest.raises(ValueError, match="200 characters"):
+        check_output(
+            control_reply(title="A" * 201),
+            CONTROL_INPUTS,
+        )
+
+
+def test_invalid_control_object_fails():
+    output = risk_reply()
+    output["risks"][0]["controls"][0] = "invalid"
+
+    with pytest.raises(ValueError, match="JSON object"):
+        check_output(output, RISK_INPUTS)
+
+
+def test_missing_project_risk_ratings_fails():
+    with pytest.raises(ValueError, match="Project risk ratings"):
+        check_output(
+            risk_reply(),
+            {"type": "risk", "context": "Payment risks"},
+        )
+
+
+def test_invalid_project_risk_ratings_fails():
+    with pytest.raises(ValueError, match="Project risk ratings"):
+        check_output(
+            risk_reply(),
+            {
+                "type": "risk",
+                "context": "Payment risks",
+                "risk_ratings": "High",
+            },
+        )

@@ -59,3 +59,30 @@ def test_unexpected_field_fails():
 def test_attributes_must_be_a_list():
     with pytest.raises(ValueError):
         check_output(reply(attributes="Approval exists"), {})
+
+def test_steps_must_be_a_string():
+    with pytest.raises(ValueError, match="Testing steps are required"):
+        check_output(reply(steps=123), {})
+
+
+def test_whitespace_only_steps_fail():
+    with pytest.raises(ValueError, match="Testing steps are required"):
+        check_output(reply(steps="   "), {})
+
+
+def test_whitespace_only_attribute_fails():
+    with pytest.raises(ValueError, match="Every attribute"):
+        check_output(reply(attributes=["   "]), {})
+
+
+def test_missing_attributes_fail():
+    with pytest.raises(ValueError):
+        check_output({"steps": "Review payment records."}, {})
+
+
+def test_missing_output_field_fails():
+    with pytest.raises(ValueError, match="exactly steps and attributes"):
+        check_output(
+            {"steps": "Review payment records.", "attributes": ["Approval exists"], "extra": "value"},
+            {},
+        )
