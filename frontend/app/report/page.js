@@ -67,7 +67,6 @@ function Summary() {
   // The project in the sidebar may be older than what someone else wrote just now.
   const latest = useApi(`/projects/${project.id}`);
   const summary = latest.data;
-  const ai = useDraft("summary_");
 
   const parts = [
     ["summary_overview", "Overview", "how the audit went"],
@@ -75,23 +74,6 @@ function Summary() {
     ["summary_next_steps", "Next steps", "what still has to be done"],
   ];
   const written = parts.filter(([name]) => summary?.[name]);
-
-  async function save(values) {
-    // Send only what changed, so the parts someone else edited stay as they are.
-    const changed = Object.entries(values).filter(([name, text]) => text !== summary[name]);
-    if (changed.length > 0) {
-      const body = Object.fromEntries(changed);
-      await api(`/projects/${project.id}`, { method: "PATCH", body });
-      latest.reload();
-    }
-    await ai.saved(values);
-    setEditing(false);
-  }
-
-  function cancel() {
-    ai.reject();
-    setEditing(false);
-  }
 
   return (
     <section className="dashboard-card">
@@ -108,24 +90,15 @@ function Summary() {
       </div>
 
       {editing ? (
-        <Form save={save} onCancel={cancel}>
-          <DraftBar ai={ai} path={`/projects/${project.id}/summary-draft`}>
-            <p className="text-sm text-[var(--text-secondary)]">
-              To point to a record, write its reference, such as [T1], [I2] or [A3].
-            </p>
-          </DraftBar>
-          {parts.map(([name, title, hint]) => (
-            <Text
-              key={name}
-              long
-              rows={4}
-              label={title}
-              hint={hint}
-              name={name}
-              defaultValue={summary[name]}
-            />
-          ))}
-        </Form>
+        <SummaryForm
+          parts={parts}
+          summary={summary}
+          onSaved={() => {
+            setEditing(false);
+            latest.reload();
+          }}
+          onCancel={() => setEditing(false)}
+        />
       ) : !summary ? (
         <Loaded result={latest} />
       ) : written.length === 0 ? (
@@ -141,5 +114,46 @@ function Summary() {
         </dl>
       )}
     </section>
+  );
+}
+
+function SummaryForm({ parts, summary, onSaved, onCancel }) {
+  const ai = useDraft("summary_");
+
+  async function save(values) {
+    // Send only what changed, so the parts someone else edited stay as they are.
+    const changed = Object.entries(values).filter(([name, text]) => text !== summary[name]);
+    if (changed.length > 0) {
+      const body = Object.fromEntries(changed);
+      await api(`/projects/${summary.id}`, { method: "PATCH", body });
+    }
+    await ai.saved(values);
+    onSaved();
+  }
+
+  function cancel() {
+    ai.reject();
+    onCancel();
+  }
+
+  return (
+    <Form save={save} onCancel={cancel}>
+      <DraftBar ai={ai} path={`/projects/${summary.id}/summary-draft`}>
+        <p className="text-sm text-[var(--text-secondary)]">
+          To point to a record, write its reference, such as [T1], [I2] or [A3].
+        </p>
+      </DraftBar>
+      {parts.map(([name, title, hint]) => (
+        <Text
+          key={name}
+          long
+          rows={4}
+          label={title}
+          hint={hint}
+          name={name}
+          defaultValue={summary[name]}
+        />
+      ))}
+    </Form>
   );
 }
