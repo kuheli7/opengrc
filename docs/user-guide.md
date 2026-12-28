@@ -19,13 +19,13 @@ If your role cannot do something, the button is not shown.
 1. **Project.** The Project Manager creates it from a project type. The type decides the words, rating scales, testing rounds and extra fields. The project keeps its own copy, so later changes to the type do not affect it.
 2. **Objectives, risks and controls.** What the audit wants to find out, what could go wrong, and what should prevent it.
 3. **Control tests.** The Auditor picks samples, adds evidence and records the result of each one, then gives the test a result: passed or failed.
-4. **CSV checks.** Upload lists of payments, vendors, employees or accounts. Six checks mark possible problems, such as an invoice paid twice. An auditor confirms or rejects each one.
+4. **CSV checks.** On the Flags page, upload lists of payments, vendors, employees or accounts. Six checks mark possible problems, such as an invoice paid twice. An auditor confirms or rejects each one.
 5. **Issues.** The Auditor writes an issue for each problem.
 6. **Sign-off.** The Project Manager signs off the finished test. A failed test first needs an issue, or a reason why there is none.
 7. **Actions.** Each issue gets actions, with one person and a due date for each.
 8. **Report.** The Project Manager writes the summary and downloads the report.
 
-The screens for steps 1 to 4 and step 6 are being built.
+The screens for steps 1 to 3 and step 6 are being built. Adding evidence and the CSV checks are ready.
 
 ## Choose a project
 
@@ -35,6 +35,21 @@ Pick the project at the top of the menu. Every page then shows that project, in 
 
 - **The cards at the top** and **Recent Projects** count everything in your organization.
 - **Risk Overview** and **Pending Activities** are about the project you chose. Pending Activities lists only what your role can do next, such as fixes to review or tests without a result. Choose one to open its page.
+
+## Evidence
+
+1. Open **Evidence**, write a title, choose the control test and pick a file of up to 5 MB.
+2. **Download** opens the file. **Replace** puts a new file in its place. **Remove** deletes it, and the history still shows that it was there.
+
+Adding, replacing or removing evidence cancels the sign-off of its test.
+
+## Flags
+
+1. Open **Flags** and choose the control test.
+2. Upload `payments.csv`, or both `employees.csv` and `accounts.csv`. Add `vendors.csv` to find unknown vendors. Then choose **Run checks**.
+3. **Confirm** each flag that is a real problem, or **Reject** it with a reason.
+
+What each check looks for is in [CSV checks](csv-checks.md). This is ordinary code, not AI.
 
 ## Issues
 
@@ -61,6 +76,14 @@ The **Report** page shows how far the audit is. An Admin or a Project Manager wr
 ## History
 
 The **History** page shows who changed what and when, with the old and new values. Nothing disappears: only evidence can be deleted, and the history still shows who added it and who deleted it.
+
+## Search
+
+Open `/search` and type one or more words. It finds records in all your projects that contain every word. Choose a result to open its page.
+
+## AI run log
+
+Open `/ai-runs` to see the latest 100 times someone used the AI: who, when, which feature, if it worked, and what a person did with the draft. A Business User cannot see it.
 
 ## Good to know
 
