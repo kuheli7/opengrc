@@ -39,7 +39,13 @@ listed with its line number and reason.
 - Check date: set once per project. Only the leavers check uses it.
 - Grace period: 0 days by default.
 
+## Using the checks
+
+On the Flags page, pick a control test and upload payments.csv (vendors.csv is
+needed for unknown vendors), or both employees.csv and accounts.csv. The files are
+saved as evidence. An auditor confirms each flag, or rejects it with a reason.
+Running the checks again does not repeat flags.
+
 ## Current limits
 
-The checks and CSV reader are Python functions. Upload screens, flag review and
-saving results are not built yet.
+Each file can be up to 5 MB.
