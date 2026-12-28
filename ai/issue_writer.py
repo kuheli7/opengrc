@@ -11,7 +11,9 @@ import json
 import re
 from decimal import Decimal
 
+from accounts.services import visible
 from ai.pipeline import register
+from audits.models import Sample
 
 PROMPT = (
     "You write the first draft of an audit issue from a failed control test. "
@@ -48,6 +50,25 @@ COUNT = rf"(\d+|{'|'.join(WORDS)})"
 OUT_OF = re.compile(
     rf"\b{COUNT} (?:out )?of (?:the )?{COUNT}\b((?: \w+)? samples\b)?", re.IGNORECASE
 )
+
+
+def inputs_for(user, test):
+    """What the AI gets about a test, read from the saved records."""
+    settings = test.project.settings
+    samples = visible(user, Sample).filter(test=test).order_by("pk")
+    return {
+        "labels": {
+            key: settings.labels[key].model_dump() for key in ("control", "test", "sample", "issue")
+        },
+        "control": test.control.title,
+        "round": test.round,
+        "attributes": test.attributes,
+        "samples": [
+            {"reference": s.reference, "result": s.result, "notes": s.notes} for s in samples
+        ],
+        "conclusion": test.conclusion,
+        "severities": settings.severities,
+    }
 
 
 def count_samples(samples):

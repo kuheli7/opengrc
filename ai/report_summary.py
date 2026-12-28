@@ -14,8 +14,14 @@ It points to a record with its reference, such as [I1].
 
 import re
 
+from django.utils import timezone
+
+from accounts.services import visible
 from ai.issue_writer import WORDS
 from ai.pipeline import register
+from audits.models import ControlTest, Objective
+from issues.models import Action, Issue
+from reports.tables import ref
 
 PROMPT = (
     "You write the summary at the top of an audit report, for a manager who reads nothing else. "
@@ -45,6 +51,51 @@ PLACEHOLDER = re.compile(r"\{([^{}]*)\}")
 REFERENCE = re.compile(r"\[([^\[\]]*)\]")
 # "No one" is not a number.
 NUMBER = re.compile(rf"\d+|(?<!\bno )\b(?:{'|'.join(WORDS)})\b", re.IGNORECASE)
+
+
+def inputs_for(user, project):
+    """What the AI gets about a project, read from the saved records."""
+
+    def records(model, *related):
+        rows = visible(user, model).filter(**{model.PROJECT_PATH: project.pk})
+        return rows.select_related(*related).order_by("pk")
+
+    settings = project.settings
+    inputs = {
+        "labels": {
+            key: settings.labels[key].model_dump()
+            for key in ("objective", "control", "test", "issue", "action")
+        },
+        "project": project.name,
+        "objectives": [objective.title for objective in records(Objective)],
+        "today": timezone.localdate().isoformat(),
+        "severities": settings.severities,
+        "tests": [
+            {"reference": ref(t), "control": t.control.title, "round": t.round, "result": t.result}
+            for t in records(ControlTest, "control")
+        ],
+        "issues": [
+            {
+                "reference": ref(issue),
+                "title": issue.title,
+                "severity": issue.severity,
+                "status": issue.status,
+                "effect": issue.effect,
+            }
+            for issue in records(Issue)
+        ],
+        "actions": [
+            {
+                "reference": ref(action),
+                "issue": ref(action.issue),
+                "title": action.title,
+                "due": action.due_date.isoformat(),
+                "status": action.status,
+            }
+            for action in records(Action, "issue")
+        ],
+    }
+    return {**inputs, "facts": count_facts(inputs)}
 
 
 def count_facts(inputs):
