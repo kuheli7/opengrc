@@ -50,6 +50,7 @@ export default function SearchPage() {
           value={text}
           onChange={(event) => setText(event.target.value)}
           aria-label="Search"
+          placeholder="Type a word, for example: invoice"
           className="w-full rounded border border-[var(--border)] bg-[var(--bg-main)] p-2"
         />
         <button className="primary-button">Search</button>
