@@ -1,7 +1,9 @@
 from django.conf import settings
 from django.db import models
+from pgvector.django import VectorField
 
 from accounts.models import OrgModel
+from ai.embeddings import SIZE
 
 
 class Suggestion(OrgModel):
@@ -47,3 +49,14 @@ class RunLog(OrgModel):
 
     def __str__(self):
         return f"{self.feature} at {self.created_at}"
+
+
+class IssueEmbedding(OrgModel):
+    """The vector for one issue's text, kept so it is only worked out once."""
+
+    issue = models.OneToOneField("issues.Issue", models.CASCADE, related_name="embedding")
+    text_hash = models.CharField(max_length=64)
+    vector = VectorField(dimensions=SIZE)
+
+    def __str__(self):
+        return f"Embedding of issue {self.issue_id}"
