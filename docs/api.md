@@ -37,6 +37,15 @@ Without `Form`, catch the error yourself: `error.message` is ready to show, and 
 
     await api("/evidence", { method: "POST", body: new FormData(form) });
 
+**Ask the AI for a draft.** Django reads the saved records, so send nothing else.
+
+    const draft = await api(`/tests/${test.id}/issue-draft`, { method: "POST" });
+    const draft = await api(`/projects/${project.id}/summary-draft`, { method: "POST" });
+
+If `draft.status` is `"failed"`, show `draft.error` and let the person write it themselves. Otherwise `draft.output` has the texts. Nothing is saved yet. After the person has checked and saved the record in the normal way, report what they did, with the same keys as `draft.output`:
+
+    await api(`/ai/drafts/${draft.id}/review`, { method: "POST", body: { accept: true, edited } });
+
 **Hide a button the role cannot use.** The names are in `accounts/permissions.py`.
 
     const { user, can } = useUser();

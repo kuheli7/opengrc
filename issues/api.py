@@ -1,7 +1,12 @@
 from datetime import date
 
+from django.core.exceptions import ValidationError
 from ninja import Router, Schema
 
+from accounts.services import find
+from ai import issue_writer, pipeline
+from ai.api import DraftOut, shown
+from audits.models import ControlTest
 from config.schemas import Label
 from opengrc.crud import crud
 
@@ -64,6 +69,16 @@ class ReviewIn(Schema):
 
 crud(router, "/issues", Issue, IssueIn, IssueOut)
 crud(router, "/actions", Action, ActionIn, ActionOut)
+
+
+@router.post("/tests/{int:pk}/issue-draft", response=DraftOut)
+def draft_issue(request, pk: int):
+    """The AI drafts an issue from a failed test. No issue is saved."""
+    test = find(request.user, ControlTest, pk)
+    if test.result != ControlTest.Result.FAILED:
+        raise ValidationError("Only a failed test can become an issue")
+    inputs = issue_writer.inputs_for(request.user, test)
+    return shown(pipeline.suggest("issue_writer", inputs, request.user))
 
 
 @router.post("/actions/{int:pk}/submit", response=ActionOut)
