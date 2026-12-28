@@ -8,6 +8,7 @@ class AiConfig(AppConfig):
     def ready(self):  # runs when Django starts
         from ai import (  # noqa: F401
             action_checker,
+            evidence_checker,
             issue_writer,
             report_summary,
             risk_control_drafter,
