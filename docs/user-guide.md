@@ -25,8 +25,6 @@ If your role cannot do something, the button is not shown.
 7. **Actions.** Each issue gets actions, with one person and a due date for each.
 8. **Report.** The Project Manager writes the summary and downloads the report.
 
-The screens for steps 1 to 3 and step 6 are being built. Adding evidence and the CSV checks are ready.
-
 ## Choose a project
 
 Pick the project at the top of the menu. Every page then shows that project, in its own words. If your organization calls issues "Findings", the menu and the pages say "Findings" too.
@@ -35,6 +33,22 @@ Pick the project at the top of the menu. Every page then shows that project, in 
 
 - **The cards at the top** and **Recent Projects** count everything in your organization.
 - **Risk Overview** and **Pending Activities** are about the project you chose. Pending Activities lists only what your role can do next, such as fixes to review or tests without a result. Choose one to open its page.
+
+## Projects, objectives, risks and controls
+
+1. Open **Projects** and choose **+ New Project**. Choose **Select** to work in a project.
+2. Open **Objectives** and add what the audit wants to find out.
+3. Open **Risks & Controls**. Add a risk under its objective, then add a control and tick the risks it prevents.
+
+## Control tests
+
+1. Open **Control tests**, add a test for a control and choose who does it.
+2. Choose **View samples**, then **+ Add sample** for each item you check. Mark it as passed or as an exception.
+3. Choose **Edit** on the test, set the result to passed or failed, and write a conclusion.
+
+## Sign-offs
+
+An Admin or a Project Manager opens **Sign-offs** and chooses **Sign Off** for a finished test. Nobody can sign off a test they worked on, not even an Admin. A sign-off by an Admin is marked as an override. If a signed-off test changes later, the sign-off is cancelled and stays in the list with the reason.
 
 ## Evidence
 
