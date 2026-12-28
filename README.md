@@ -8,7 +8,7 @@ The core app works fully without AI. AI only suggests; a person accepts or edits
 
 **Status:** you can log in, see the dashboard, add evidence, run the CSV checks, work on issues and actions, search, write the summary, download the Word and Excel report, and see the full history. Projects, objectives, risks, controls, tests and sign-offs work through the API. Their screens are being built, so for now those links do not open.
 
-The AI features work through the API and are being added to the screens. Scores: [ai/SCORES.md](ai/SCORES.md).
+The AI can draft an issue and the report summary, and an issue shows similar issues. The other AI features work through the API and are being added to the screens. Scores: [ai/SCORES.md](ai/SCORES.md).
 
 ## Run it
 

@@ -55,9 +55,17 @@ What each check looks for is in [CSV checks](csv-checks.md). This is ordinary co
 
 1. Open **Issues** and choose **+ New issue**.
 2. Fill in the title and the severity. The other parts can wait: what was found, what the rule says, the cause, the effect and the recommendation.
-3. Link the control test it came from, if there is one.
+3. Link the control test it came from, if there is one. If that test failed, **Write a draft with AI** fills in the form for you.
 4. Open the issue and choose **+ Add** to give someone an action.
 5. When all its actions are done, choose **Close**. You can open it again later.
+
+**Similar issues**, at the bottom of an issue, shows up to three issues with the closest meaning, so you can see what was done before.
+
+## AI drafts
+
+An AI draft is only a suggestion. Read every part, change what is wrong, then choose **Save**. Nothing is saved before that. **Clear draft** or **Go back to the old text** removes it.
+
+If the AI is not available, the page says why, and you write the text yourself.
 
 ## Actions
 
@@ -68,7 +76,7 @@ Late actions are shown in red. People with an email address get one email a day 
 
 ## Report
 
-The **Report** page shows how far the audit is. An Admin or a Project Manager writes the summary there. To point to a record, write its reference, such as [T1], [I2] or [A3].
+The **Report** page shows how far the audit is. An Admin or a Project Manager writes the summary there. **Write a draft with AI** can write the first version. To point to a record, write its reference, such as [T1], [I2] or [A3].
 
 - **Download Word** gives the audit report, with the summary first.
 - **Download Excel** gives all the tables, one on each sheet.

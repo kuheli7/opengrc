@@ -37,14 +37,22 @@ Without `Form`, catch the error yourself: `error.message` is ready to show, and 
 
     await api("/evidence", { method: "POST", body: new FormData(form) });
 
-**Ask the AI for a draft.** Django reads the saved records, so send nothing else.
+**Fill a form with an AI draft.** `DraftBar` is the button, and it puts each part of the draft into the box with the same name.
 
-    const draft = await api(`/tests/${test.id}/issue-draft`, { method: "POST" });
-    const draft = await api(`/projects/${project.id}/summary-draft`, { method: "POST" });
+    const ai = useDraft();
+    <Form save={save} onCancel={cancel}>
+      <DraftBar ai={ai} path={`/tests/${test.id}/issue-draft`}>...</DraftBar>
+      <Text label="Title" name="title" />
+    </Form>
 
-If `draft.status` is `"failed"`, show `draft.error` and let the person write it themselves. Otherwise `draft.output` has the texts. Nothing is saved yet. After the person has checked and saved the record in the normal way, report what they did, with the same keys as `draft.output`:
+Nothing is saved until the person saves the form. In `save`, call `await ai.saved(values)` after the record is saved. In `cancel`, call `ai.reject()`. This tells Django if the draft was accepted, edited or rejected.
 
-    await api(`/ai/drafts/${draft.id}/review`, { method: "POST", body: { accept: true, edited } });
+If the AI fails, the form shows why, and the person writes it themselves.
+
+These addresses give a draft. Django reads the saved records itself, so send nothing else:
+
+- `POST /tests/{id}/issue-draft`
+- `POST /projects/{id}/summary-draft`
 
 **Hide a button the role cannot use.** The names are in `accounts/permissions.py`.
 
