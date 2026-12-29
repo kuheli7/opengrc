@@ -1,0 +1,20 @@
+{"id":"RC001","key_risks":["Duplicate supplier invoices may be paid more than once"]}
+{"id":"RC002","key_risks":["Supplier payments may be released without required manager approval"]}
+{"id":"RC003","key_risks":["Former employees may retain unauthorized access to business systems"]}
+{"id":"RC004","key_risks":["Backups may be unusable when data recovery is required because restoration is not tested"]}
+{"id":"RC005","key_risks":["Inventory shortages or excesses may remain undetected because physical discrepancies are not investigated"]}
+{"id":"RC006","key_risks":["Fraudulent supplier bank account changes may redirect payments to unauthorized accounts"]}
+{"id":"RC007","key_risks":["Employees may bypass purchase approval thresholds by splitting purchases"]}
+{"id":"RC008","key_risks":["Concentration of supplier creation, invoice entry and payment approval responsibilities may enable fraud or error without independent review"]}
+{"id":"RC009","key_risks":["Unsupported expense claims may result in improper reimbursements"]}
+{"id":"RC010","key_risks":["Delayed reconciliation reviews may allow bank discrepancies or unauthorized transactions to remain unresolved"]}
+{"id":"RC011","key_risks":["Inadequate vendor security oversight may expose customer information to unauthorized access or mishandling"]}
+{"id":"RC012","key_risks":["Weak passwords and incomplete multi-factor authentication may allow unauthorized access to business applications"]}
+{"id":"RC013","key_risks":["Excessive or outdated access to sensitive customer records may remain undetected"]}
+{"id":"RC014","key_risks":["Goods may be ordered or accepted without an authorized purchase order"]}
+{"id":"RC015","key_risks":["Purchases may continue under expired supplier contracts without valid authorization"]}
+{"id":"RC016","key_risks":["Shared privileged accounts prevent reliable attribution of administrator activity and weaken accountability"]}
+{"id":"RC017","key_risks":["Payments may be made for goods that were never received or confirmed"]}
+{"id":"RC018","key_risks":["Employees may remain without required cybersecurity training because overdue completion is not followed up"]}
+{"id":"RC019","key_risks":["Unauthorized or unreviewed firewall changes may introduce security vulnerabilities or disrupt production systems"]}
+{"id":"RC020","key_risks":["Duplicate invoices may be paid when supplier name variations bypass duplicate detection"]}
