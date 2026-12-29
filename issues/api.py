@@ -91,3 +91,10 @@ def submit_fix(request, pk: int, data: SubmitIn):
 def review_fix(request, pk: int, data: ReviewIn):
     """Accept the fix, or reject it with a reason, which opens the action again."""
     return services.review_fix(request.user, pk, data.accept, data.reason)
+
+
+@router.post("/actions/{int:pk}/fix-check", response=DraftOut)
+def check_fix(request, pk: int):
+    """The AI says if the proof shows that the fix is done. The action does not change."""
+    inputs = services.fix_to_check(request.user, pk)
+    return shown(pipeline.suggest("action_checker", inputs, request.user))

@@ -1,4 +1,4 @@
-"""The two drafts that Django builds from the saved records."""
+"""The AI requests that Django builds from the saved records."""
 
 import json
 
@@ -95,3 +95,46 @@ def test_who_can_ask(failed, api_as):
 def test_only_a_failed_test(audit, api_as):
     response = api_as("auditor").post(f"/tests/{audit['test']}/issue-draft")
     assert response.status_code == 422
+
+
+FIX = {"note": "Got the money back", "proof": "Bank statement: 100.00 received"}
+
+
+def test_fix_check(failed, api_as, reply):
+    path = f"/actions/{failed['action']}"
+    auditor, manager = api_as("auditor"), api_as("project_manager")
+    auditor.patch(path, description="From the vendor")
+    submitted = auditor.post(f"{path}/submit", **FIX).json()
+    reply.update(verdict="accept", reason="It was received.", quotes=["100.00 received"])
+    check = manager.post(f"{path}/fix-check").json()
+    assert (check["status"], check["output"]["verdict"]) == ("pending", "accept")
+    assert manager.get(path).json() == submitted  # a person still has to accept it
+
+    inputs = Suggestion.objects.get(pk=check["id"]).inputs
+    assert shape(inputs) == shape(scored_input("action_checker"))
+    assert inputs == {
+        "issue": "Paid twice",
+        "action": "Recover it\nFrom the vendor",
+        "submitted_fix": FIX["note"],
+        "evidence": FIX["proof"],
+    }
+
+
+def test_who_can_check_a_fix(failed, api_as):
+    path = f"/actions/{failed['action']}"
+    admin, manager = api_as("admin"), api_as("project_manager")
+    owner = api_as("business_user")
+    admin.patch(path, owner_id=owner.user.pk)
+    for person in (owner, api_as("auditor"), api_as("viewer")):
+        assert person.post(f"{path}/fix-check").status_code == 403
+    assert api_as("admin", "Blue Heron Clinics").post(f"{path}/fix-check").status_code == 404
+
+    assert manager.post(f"{path}/fix-check").status_code == 422  # nothing submitted yet
+    manager.post(f"{path}/submit", **FIX)
+    assert manager.post(f"{path}/fix-check").status_code == 422  # their own fix
+    admin.post(f"{path}/review", accept=False, reason="Show the statement")
+    owner.post(f"{path}/submit", note="Done", proof=" ")
+    assert manager.post(f"{path}/fix-check").status_code == 422  # no proof
+    manager.post(f"{path}/review", accept=True)
+    assert manager.post(f"{path}/fix-check").status_code == 422  # already done
+    assert not Suggestion.objects.exists()
