@@ -3,7 +3,8 @@
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
-from accounts.services import locked, save
+from accounts.permissions import require
+from accounts.services import find, locked, save
 
 from .models import Action
 
@@ -24,14 +25,33 @@ def submit_fix(user, pk, note, proof=""):
 def review_fix(user, pk, accept, reason=""):
     """Accept the fix, or send the action back with a reason."""
     action = locked(user, Action, pk, "review")
-    _must_be(action, Status.SUBMITTED)
-    if action.submitted_by_id == user.pk:
-        raise ValidationError("Someone else has to review your fix")
+    _can_be_reviewed_by(user, action)
     if accept:
         return save(user, action, "accepted", status=Status.DONE, rejected_reason="")
     if not reason.strip():
         raise ValidationError({"reason": "Say why the fix is rejected"})
     return save(user, action, "rejected", status=Status.OPEN, rejected_reason=reason)
+
+
+def fix_to_check(user, pk):
+    """What the AI gets about a submitted fix. Only for people who may review it."""
+    require(user, "review", Action)
+    action = find(user, Action, pk)
+    _can_be_reviewed_by(user, action)
+    if not action.fix_proof.strip():
+        raise ValidationError("There is no proof to check")
+    return {
+        "issue": action.issue.title,
+        "action": f"{action.title}\n{action.description}".strip(),
+        "submitted_fix": action.fix_note,
+        "evidence": action.fix_proof,
+    }
+
+
+def _can_be_reviewed_by(user, action):
+    _must_be(action, Status.SUBMITTED)
+    if action.submitted_by_id == user.pk:
+        raise ValidationError("Someone else has to review your fix")
 
 
 def _must_be(action, status):

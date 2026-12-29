@@ -58,6 +58,10 @@ These addresses give a draft. Django reads the saved records itself, so send not
 - `POST /tests/{id}/issue-draft`
 - `POST /projects/{id}/summary-draft`
 
+**Check a submitted fix with AI.** `POST /actions/{id}/fix-check` gives a `verdict` (`accept` or `reject`), a `reason` and `quotes` from the proof. Only a person who may review the fix can ask, and only if there is proof. The action does not change: the person still accepts the fix or sends it back.
+
+Then report it with `POST /ai/drafts/{id}/review`. There, `accept` means that the person agreed with the AI, not that the fix was accepted.
+
 **Hide a button the role cannot use.** The names are in `accounts/permissions.py`.
 
     const { user, can } = useUser();
