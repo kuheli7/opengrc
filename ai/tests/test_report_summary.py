@@ -76,7 +76,10 @@ def test_good_reply_passes_and_gets_the_real_numbers():
     assert text == "In Payables 2026, 1 of 2 finished tests failed."
 
 
-@pytest.mark.parametrize("text", ["See [I1, I2].", "No one checked the invoices [I1]."])
+@pytest.mark.parametrize(
+    "text",
+    ["See [I1, I2].", "No one checked the invoices [I1].", "[I1] has no action and needs one."],
+)
 def test_other_good_replies_pass(text):
     check_output(reply(main_issues=text), INPUTS)
 
@@ -89,6 +92,9 @@ def test_other_good_replies_pass(text):
         {"overview": "{tests_broken} tests failed."},
         {"overview": "{tests_failed tests failed."},
         {"next_steps": "Finish [A9]."},
+        {"next_steps": "Finish A9."},
+        {"next_steps": "[I2] needs one action."},
+        {"overview": "All tests but one passed."},
         {"next_steps": "Finish [A1."},
         {"next_steps": " "},
         {"next_steps": ["Finish it"]},
@@ -100,6 +106,21 @@ def test_other_good_replies_pass(text):
 def test_bad_replies_fail(bad):
     with pytest.raises(ValueError):
         check_output(reply(**bad), INPUTS)
+
+
+def test_the_code_adds_missing_brackets():
+    title = "Form A1 is not used"
+    inputs = INPUTS | {"issues": [INPUTS["issues"][0] | {"title": title}, *INPUTS["issues"][1:]]}
+    output = reply(main_issues=f"I1 is open: {title}.", next_steps="Finish A2, then [A1, A3].")
+    check_output(output, inputs)
+    assert output["main_issues"] == f"[I1] is open: {title}."
+    assert output["next_steps"] == "Finish [A2], then [A1, A3]."
+
+
+def test_a_project_without_records():
+    output = {part: "It is too early to be sure." for part in PARTS}
+    check_output(output, INPUTS | {"tests": [], "issues": [], "actions": []})
+    assert output["overview"] == "It is too early to be sure."
 
 
 def test_a_copied_title_may_have_a_number():

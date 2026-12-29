@@ -65,11 +65,12 @@ def test_issue_draft(failed, api_as, reply):
 
 def test_summary_draft(failed, api_as, reply):
     issue, action = f"I{failed['issue']}", f"A{failed['action']}"
-    reply.update(overview="{tests_failed} failed.", main_issues=f"[{issue}]", next_steps="Fix it.")
+    reply.update(overview="{tests_failed} failed.", main_issues=f"See {issue}.", next_steps="Go.")
     manager = api_as("project_manager")
     draft = manager.post(f"/projects/{failed['project']}/summary-draft").json()
     assert (draft["status"], draft["error"]) == ("pending", "")
     assert draft["output"]["overview"] == "1 failed."
+    assert draft["output"]["main_issues"] == f"See [{issue}]."
     assert manager.get(f"/projects/{failed['project']}").json()["summary_overview"] == ""
 
     inputs = Suggestion.objects.get(pk=draft["id"]).inputs
