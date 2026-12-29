@@ -11,6 +11,7 @@ export const navigation = [
     title: "WORKSPACE",
     items: [
       { name: "Dashboard", href: "/", icon: "◈" },
+      { name: "Search", href: "/search", icon: "⌕" },
     ],
   },
   {
@@ -37,6 +38,7 @@ export const navigation = [
     items: [
       { name: "Report", needs: "project", href: "/report", icon: "▥" },
       { name: "History", needs: "historyentry", href: "/history", icon: "◷" },
+      { name: "AI run log", needs: "historyentry", href: "/ai-runs", icon: "✦" },
     ],
   },
   {

@@ -4,7 +4,7 @@ Writes a first draft of an issue from a failed control test. It only suggests: a
 
 ## Input
 
-The project's own labels (such as "Finding" instead of "Issue"), the control, the testing round, what was checked, every sample with its result and notes, the conclusion, and the project's own severity levels.
+`POST /api/tests/{id}/issue-draft` reads it from the saved records. The project's own labels (such as "Finding" instead of "Issue"), the control, the testing round, what was checked, every sample with its result and notes, the conclusion, and the project's own severity levels.
 
 ## Output
 
@@ -46,7 +46,7 @@ How we chose the expected severity:
 | Medium | The control failed sometimes, with no loss shown |
 | Low | A small or late step with little effect |
 
-Pass mark: all counts correct, an average of 4 out of 5 for each part, and severity within one level in 80% of cases. The prompt is written, but it is not scored yet.
+Pass mark: all counts correct, an average of 4 out of 5 for each part, and severity within one level in 80% of cases. The latest score is in [ai/SCORES.md](../ai/SCORES.md).
 
 ## Without AI
 

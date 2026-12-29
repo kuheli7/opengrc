@@ -30,8 +30,10 @@ def check_size(file):
 
 
 @router.get("/evidence", response=list[EvidenceOut])
-def list_evidence(request, test: int | None = None):
+def list_evidence(request, test: int | None = None, project: int | None = None):
     rows = visible(request.user, Evidence)
+    if project is not None:
+        rows = rows.filter(test__control__project=project)
     return rows.filter(test=test) if test is not None else rows
 
 
@@ -112,8 +114,10 @@ def run(
 
 
 @router.get("/flags", response=list[FlagOut])
-def list_flags(request, test: int | None = None):
+def list_flags(request, test: int | None = None, project: int | None = None):
     rows = visible(request.user, Flag)
+    if project is not None:
+        rows = rows.filter(test__control__project=project)
     return rows.filter(test=test) if test is not None else rows
 
 

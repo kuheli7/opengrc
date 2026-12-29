@@ -6,9 +6,9 @@ Project -> Objectives -> Risks and Controls -> Control Tests (samples with evide
 
 The core app works fully without AI. AI only suggests; a person accepts or edits every output before it is saved.
 
-**Status:** you can log in, see the dashboard, work on issues and actions, write the summary, download the Word and Excel report, and see the full history. Projects, objectives, risks, controls, tests, sign-offs, evidence and the CSV checks work through the API, and their screens are being built. Search and the AI features are not ready yet.
+**Status:** a whole audit works on the screens, from the project to the Word and Excel report. The Settings screen for project types is still being built, so for now that link does not open.
 
-For now, some links do not open, and Evidence and Flags show sample data.
+The AI can draft an issue and the report summary, check a submitted fix, and show similar issues. The other AI features work through the API and are being added to the screens. Scores: [ai/SCORES.md](ai/SCORES.md).
 
 ## Run it
 
@@ -55,7 +55,7 @@ Create a login for the admin page with `docker compose exec web python manage.py
 - [Audit rules](docs/rules.md): sign-offs and project settings
 - [CSV checks](docs/csv-checks.md): the 6 checks and the files they need
 - [API guide](docs/api.md): how the screens call Django
-- AI features: [issue writer](docs/issue-writer.md), [report summary](docs/report-summary.md), [action checker](docs/action-checker.md), and the [scores](ai/SCORES.md)
+- AI features: [evidence checker](docs/evidence-checker.md), [issue writer](docs/issue-writer.md), [action checker](docs/action-checker.md), [report summary](docs/report-summary.md), [similar past issues](docs/similar-issues.md), and the [scores](ai/SCORES.md)
 - Architecture: [diagram](docs/architecture.drawio), opens in draw.io
 
 ## Before you open a PR
@@ -84,14 +84,14 @@ Open http://localhost:3000. The page updates when you save a file. If the port i
 |---|---|
 | `accounts/` | Organizations, users, roles, permissions, history, the service layer |
 | `config/` | Project types: labels, rating scales, testing rounds, custom fields |
-| `audits/` | Projects, objectives, risks, controls, tests, samples, sign-offs, search |
+| `audits/` | Projects, objectives, risks, controls, tests, samples, sign-offs |
 | `evidence/` | Uploaded files and the 6 CSV checks |
 | `issues/` | Issues, actions, reminders |
 | `reports/` | Word and Excel exports |
 | `ai/` | AI pipeline, the 7 AI features, run log, scorer, `SCORES.md` |
 | `demo/` | `seed_demo` and the made-up company data |
 | `frontend/` | The Next.js app. How it calls Django: [docs/api.md](docs/api.md) |
-| `opengrc/` | Django settings and the main API file |
+| `opengrc/` | Django settings, the main API file, search |
 
 ## How we work
 

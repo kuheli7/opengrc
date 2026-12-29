@@ -1,7 +1,12 @@
 from datetime import date
 
+from django.core.exceptions import ValidationError
 from ninja import Router, Schema
 
+from accounts.services import find
+from ai import issue_writer, pipeline
+from ai.api import DraftOut, shown
+from audits.models import ControlTest
 from config.schemas import Label
 from opengrc.crud import crud
 
@@ -66,6 +71,16 @@ crud(router, "/issues", Issue, IssueIn, IssueOut)
 crud(router, "/actions", Action, ActionIn, ActionOut)
 
 
+@router.post("/tests/{int:pk}/issue-draft", response=DraftOut)
+def draft_issue(request, pk: int):
+    """The AI drafts an issue from a failed test. No issue is saved."""
+    test = find(request.user, ControlTest, pk)
+    if test.result != ControlTest.Result.FAILED:
+        raise ValidationError("Only a failed test can become an issue")
+    inputs = issue_writer.inputs_for(request.user, test)
+    return shown(pipeline.suggest("issue_writer", inputs, request.user))
+
+
 @router.post("/actions/{int:pk}/submit", response=ActionOut)
 def submit_fix(request, pk: int, data: SubmitIn):
     """The fix is ready to be checked."""
@@ -76,3 +91,10 @@ def submit_fix(request, pk: int, data: SubmitIn):
 def review_fix(request, pk: int, data: ReviewIn):
     """Accept the fix, or reject it with a reason, which opens the action again."""
     return services.review_fix(request.user, pk, data.accept, data.reason)
+
+
+@router.post("/actions/{int:pk}/fix-check", response=DraftOut)
+def check_fix(request, pk: int):
+    """The AI says if the proof shows that the fix is done. The action does not change."""
+    inputs = services.fix_to_check(request.user, pk)
+    return shown(pipeline.suggest("action_checker", inputs, request.user))

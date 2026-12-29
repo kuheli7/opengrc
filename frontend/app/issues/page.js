@@ -52,6 +52,8 @@ export default function IssuesPage() {
             <h2>New {one}</h2>
           </div>
           <IssueForm
+            // Another project starts a new form, so this one is never saved to the wrong project.
+            key={project?.id}
             onSaved={(issue) => {
               // Next.js keeps this page in the background, so the form would still be open.
               setAdding(false);

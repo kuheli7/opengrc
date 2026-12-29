@@ -27,7 +27,11 @@ The login, the CSRF header and the error messages are already handled. Use these
       <CustomFields settings={project.settings} kind="risk" />
     </Form>
 
-`Form` does not read checkboxes, files or lists where you can choose several, such as the risks of a control. Keep those in your own `useState` and add them in `save`.
+For a list where you can choose several, use `MultiChoice`. It sends text, and nothing at all when nothing is ticked, so change it in `save`: `risks: (values.risks ?? []).map(Number)`.
+
+    <MultiChoice label="Risks" name="risks" options={risks.map((r) => [r.id, r.title])} selected={control?.risks} />
+
+`Form` does not read files.
 
 Without `Form`, catch the error yourself: `error.message` is ready to show, and `error.fields.title` is the message for one field.
 
@@ -36,6 +40,27 @@ Without `Form`, catch the error yourself: `error.message` is ready to show, and 
 **Upload a file.** Pass the form data as it is.
 
     await api("/evidence", { method: "POST", body: new FormData(form) });
+
+**Fill a form with an AI draft.** `DraftBar` is the button, and it puts each part of the draft into the box with the same name.
+
+    const ai = useDraft();
+    <Form save={save} onCancel={cancel}>
+      <DraftBar ai={ai} path={`/tests/${test.id}/issue-draft`}>...</DraftBar>
+      <Text label="Title" name="title" />
+    </Form>
+
+Nothing is saved until the person saves the form. In `save`, call `await ai.saved(values)` after the record is saved. In `cancel`, call `ai.reject()`. This tells Django if the draft was accepted, edited or rejected.
+
+If the AI fails, the form shows why, and the person writes it themselves.
+
+These addresses give a draft. Django reads the saved records itself, so send nothing else:
+
+- `POST /tests/{id}/issue-draft`
+- `POST /projects/{id}/summary-draft`
+
+**Check a submitted fix with AI.** `POST /actions/{id}/fix-check` gives a `verdict` (`accept` or `reject`), a `reason` and `quotes` from the proof. Only a person who may review the fix can ask, and only if there is proof. The action does not change: the person still accepts the fix or sends it back.
+
+Then report it with `POST /ai/drafts/{id}/review`. There, `accept` means that the person agreed with the AI, not that the fix was accepted.
 
 **Hide a button the role cannot use.** The names are in `accounts/permissions.py`.
 

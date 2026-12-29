@@ -1,0 +1,20 @@
+{"id":"TS001","context":"Control: A manager approves every supplier invoice before payment is released."}
+{"id":"TS002","context":"Control: Supplier bank account changes are independently verified using a trusted contact number before updating payment records."}
+{"id":"TS003","context":"Control: The finance team performs monthly bank reconciliations, and a supervisor reviews and signs them."}
+{"id":"TS004","context":"Control: User access is removed within 24 hours after an employee leaves the organization."}
+{"id":"TS005","context":"Control: All critical business data is backed up daily, and restoration tests are performed quarterly."}
+{"id":"TS006","context":"Control: Purchase orders above the defined approval threshold require approval from the department head before the order is placed."}
+{"id":"TS007","context":"Control: Employees must submit original receipts and manager approval for expense reimbursement."}
+{"id":"TS008","context":"Control: Physical inventory counts are conducted quarterly and differences are investigated by an independent reviewer."}
+{"id":"TS009","context":"Control: Multi-factor authentication is enabled for all remote access to business systems."}
+{"id":"TS010","context":"Control: Privileged administrator accounts are reviewed quarterly, and unnecessary access is removed."}
+{"id":"TS011","context":"Control: New suppliers are checked against approved vendor documentation before being added to the supplier master."}
+{"id":"TS012","context":"Control: Firewall configuration changes require documented approval and post-change review by an authorized employee."}
+{"id":"TS013","context":"Control: Customer data access is restricted by role, and access permissions are reviewed every six months."}
+{"id":"TS014","context":"Control: Goods received are matched against the approved purchase order before the receipt is recorded."}
+{"id":"TS015","context":"Control: Supplier contracts are reviewed before expiry, and purchases are not made under expired contracts."}
+{"id":"TS016","context":"Control: Cybersecurity training completion is tracked monthly, and overdue employees receive follow-up reminders."}
+{"id":"TS017","context":"Control: Database changes are tested in a non-production environment and approved before deployment to production."}
+{"id":"TS018","context":"Control: Failed login attempts are monitored, and accounts are locked after the configured threshold is reached."}
+{"id":"TS019","context":"Control: Payroll changes are reviewed by an authorized person who did not enter the original change."}
+{"id":"TS020","context":"Control: Antivirus protection is installed on company endpoints, and security updates are checked regularly."}

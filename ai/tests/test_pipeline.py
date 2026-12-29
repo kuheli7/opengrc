@@ -51,12 +51,12 @@ def test_invented_quote_fails():
     assert result.output is None
 
 
-def test_edit_is_checked_and_reject_works():
+def test_edit_keeps_shape_but_not_ai_checks():
     user = make_user()
     result = pipeline.suggest("demo", INPUTS, user, fake("disabled"))
     with pytest.raises(ValueError):
-        pipeline.review(result, user, accept=True, edited={"quotes": ["deleted"]})
-    edited = pipeline.review(result, user, accept=True, edited={"quotes": ["A102"]})
+        pipeline.review(result, user, accept=True, edited={"other": 1})
+    edited = pipeline.review(result, user, accept=True, edited={"quotes": ["I saw 3 of these"]})
     assert edited.status == Suggestion.Status.EDITED
     other = pipeline.suggest("demo", INPUTS, user, fake("disabled"))
     assert pipeline.review(other, user, accept=False).status == Suggestion.Status.REJECTED

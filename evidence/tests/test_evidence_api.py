@@ -53,3 +53,11 @@ def test_replace_and_remove(audit, api_as):
 def test_large_file_is_refused(audit, api_as):
     response = upload(api_as("auditor"), audit["test"], b"x" * (5 * 1024 * 1024 + 1))
     assert response.status_code == 422
+
+
+def test_project_filter(audit, api_as):
+    auditor = api_as("auditor")
+    upload(auditor, audit["test"])
+    project = auditor.get("/projects").json()[0]["id"]
+    assert len(auditor.get("/evidence", project=project).json()) == 1
+    assert auditor.get("/evidence", project=project + 999).json() == []
