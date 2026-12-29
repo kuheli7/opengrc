@@ -22,7 +22,7 @@ JUDGE_MODEL = "openai/gpt-oss-20b"
 CACHE = Path("scorer/cache")
 # Seconds between real calls, to stay under 10 requests a minute.
 PAUSE = 7
-
+LAST = None  # the saved reply used most recently
 
 def read_jsonl(path):
     lines = Path(path).read_text(encoding="utf-8").splitlines()
@@ -33,6 +33,8 @@ def ask(messages, call, model=client.MODEL):
     """Return the saved reply if there is one, so a rerun costs nothing."""
     digest = hashlib.sha256(json.dumps([model, messages]).encode()).hexdigest()
     saved = CACHE / f"{digest}.txt"
+    global LAST
+    LAST = saved
     if saved.exists():
         return saved.read_text(encoding="utf-8")
     for attempt in range(6):
@@ -272,6 +274,10 @@ def main():
         else:
             importlib.import_module(f"ai.{name}")
             result = score(name, folder)
+    except (ValueError, KeyError, TypeError) as exc:
+        if LAST:
+            LAST.unlink(missing_ok=True)
+        sys.exit(f"Stopped: {exc}. The bad reply was deleted, so run it again.")    
     except Exception as exc:  # for example a rate limit
         sys.exit(f"Stopped: {exc}. Run it again later; finished cases are saved.")
     print(save(name, *result))
