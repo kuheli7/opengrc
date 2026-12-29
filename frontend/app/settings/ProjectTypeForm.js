@@ -151,7 +151,9 @@ export default function ProjectTypeForm({ initial, onSaved, onCancel }) {
         custom_fields: settings.custom_fields.map((field) => ({
           ...field,
           options:
-            field.type === "choice" ? field.options : [],
+            field.type === "choice"
+              ? field.options.map((item) => item.trim()).filter(Boolean)
+              : [],
         })),
       },
     };
@@ -358,15 +360,12 @@ export default function ProjectTypeForm({ initial, onSaved, onCancel }) {
                 Options (comma-separated)
                 <input
                   required
-                  value={field.options.join(", ")}
+                  value={field.options.join(",")}
                   onChange={(event) =>
                     updateCustomField(
                       index,
                       "options",
-                      event.target.value
-                        .split(",")
-                        .map((item) => item.trim())
-                        .filter(Boolean),
+                      event.target.value.split(","),
                     )
                   }
                   placeholder="Yes, No, Not applicable"

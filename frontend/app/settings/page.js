@@ -45,6 +45,9 @@ export default function SettingsPage() {
           <p className="page-subtitle">
             Manage project types, labels, rating scales and other settings.
           </p>
+          <p className="text-sm text-[var(--text-muted)] mt-2">
+            Changes only apply to new projects.
+          </p>
         </div>
 
         {can("create", "projecttype") && !adding && !editing && (
