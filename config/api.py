@@ -38,9 +38,9 @@ def edit_project_type(request, pk: int, data: PatchDict[ProjectTypeIn]):
     if data.get("settings") is not None:
         incoming_settings = data["settings"]
 
-        incoming_settings = ProjectSettings.model_validate(
-            incoming_settings
-        ).model_dump(mode="json")
+        incoming_settings = ProjectSettings.model_validate(incoming_settings).model_dump(
+            mode="json"
+        )
 
         data["settings"] = {
             **find(request.user, ProjectType, pk).settings,
