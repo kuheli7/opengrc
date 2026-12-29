@@ -27,6 +27,8 @@ It points to a record with its reference, such as `[I1]` for an issue, `[A2]` fo
 
 ## Checks done by code
 
+The AI sometimes forgets the brackets and writes I1. If that record exists, the code adds them.
+
 A draft is refused if:
 
 - a part is missing or empty
