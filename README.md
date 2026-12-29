@@ -8,7 +8,7 @@ The core app works fully without AI. AI only suggests; a person accepts or edits
 
 **Status:** a whole audit works on the screens, from the project to the Word and Excel report. The Settings screen for project types is still being built, so for now that link does not open.
 
-The AI can draft an issue and the report summary, and an issue shows similar issues. The other AI features work through the API and are being added to the screens. Scores: [ai/SCORES.md](ai/SCORES.md).
+The AI can draft an issue and the report summary, check a submitted fix, and show similar issues. The other AI features work through the API and are being added to the screens. Scores: [ai/SCORES.md](ai/SCORES.md).
 
 ## Run it
 

@@ -7,6 +7,7 @@ import { Form, Text } from "../../components/Form";
 import { useUser } from "../../components/Session";
 import { api } from "../../lib/api";
 import ActionForm from "./ActionForm";
+import Fix from "./Fix";
 
 const STATUS = {
   open: ["Open", "in-progress"],
@@ -17,7 +18,7 @@ const STATUS = {
 /** One action, with the buttons for its next step. issueTitle is for lists with many issues. */
 export default function ActionItem({ action, issueTitle, nameOf, onChange }) {
   const { can } = useUser();
-  const [step, setStep] = useState(""); // which form is open: "edit", "submit" or "reject"
+  const [step, setStep] = useState(""); // which form is open: "edit" or "submit"
   const [text, color] = STATUS[action.status];
   const close = () => setStep("");
 
@@ -51,14 +52,14 @@ export default function ActionItem({ action, issueTitle, nameOf, onChange }) {
 
       {action.description && <p className="mt-3 whitespace-pre-line">{action.description}</p>}
 
+      {/* The key makes it start again for every new fix, so an old AI check never stays. */}
       {action.fix_note && (
-        <dl className="mt-3 grid gap-2 border-l-2 border-[var(--border)] pl-4">
-          <Detail title={`Fix by ${nameOf(action.submitted_by_id)}`}>{action.fix_note}</Detail>
-          {action.fix_proof && <Detail title="Proof">{action.fix_proof}</Detail>}
-          {action.rejected_reason && action.status === "open" && (
-            <Detail title="Sent back because">{action.rejected_reason}</Detail>
-          )}
-        </dl>
+        <Fix
+          key={[action.status, action.fix_note, action.fix_proof].join()}
+          action={action}
+          nameOf={nameOf}
+          send={send}
+        />
       )}
 
       <div className="mt-4 max-w-2xl empty:hidden">
@@ -75,10 +76,6 @@ export default function ActionItem({ action, issueTitle, nameOf, onChange }) {
               </button>
             )}
           </div>
-        )}
-
-        {!step && action.status === "submitted" && can("review", "action") && (
-          <Review action={action} send={send} onReject={() => setStep("reject")} />
         )}
 
         {step === "edit" && (
@@ -107,43 +104,8 @@ export default function ActionItem({ action, issueTitle, nameOf, onChange }) {
             />
           </Form>
         )}
-
-        {step === "reject" && (
-          <Form
-            button="Send it back"
-            save={(values) => send("review", { accept: false, ...values })}
-            onCancel={close}
-          >
-            <Text long label="What is still missing?" name="reason" required />
-          </Form>
-        )}
       </div>
     </li>
-  );
-}
-
-function Review({ action, send, onReject }) {
-  const { user } = useUser();
-  if (action.submitted_by_id === user.id) {
-    return (
-      <p className="text-sm text-[var(--text-secondary)]">Someone else has to review your fix.</p>
-    );
-  }
-  return (
-    <Form button="Accept the fix" save={() => send("review", { accept: true })}>
-      <button type="button" className="text-link self-start" onClick={onReject}>
-        Send it back
-      </button>
-    </Form>
-  );
-}
-
-function Detail({ title, children }) {
-  return (
-    <div>
-      <dt className="text-sm text-[var(--text-muted)]">{title}</dt>
-      <dd className="whitespace-pre-line">{children}</dd>
-    </div>
   );
 }
 
