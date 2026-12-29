@@ -61,7 +61,10 @@ def test_drafter_scoring(tmp_path, monkeypatch):
     monkeypatch.setattr(score, "PAUSE", 0)
 
     def judge(messages, model):
-        return '{"found": [true, false], "duplicates": false, "good": [true], "covered": true}'
+        return (
+            '{"found": {"1": true, "2": false}, "duplicates": false, '
+            '"good": {"1": true}, "covered": true}'
+        )
 
     risk = ("1", {}, {"risks": []}, {"key_risks": ["a", "b"]})
     assert score.risk_control_drafter([risk], judge)[0].startswith("50%")
