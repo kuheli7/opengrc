@@ -86,6 +86,8 @@ If the AI is not available, the page says why, and you write the text yourself.
 1. The person who has the action chooses **Submit the fix**, writes what they did and adds the proof.
 2. An Admin or a Project Manager accepts the fix, or sends it back with a reason. Nobody can accept a fix they submitted.
 
+Before you decide, **Check with AI** can read the proof. It says if the proof looks like enough and why, and marks the words it used. It only suggests: you still accept the fix or send it back.
+
 Late actions are shown in red. People with an email address get one email a day about their open actions that are late or due within 3 days.
 
 ## Report
