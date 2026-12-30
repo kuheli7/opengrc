@@ -41,7 +41,7 @@ PROMPT = (
     "control failed sometimes and no loss is shown."
 )
 PARTS = ("title", "condition", "criteria", "cause", "effect", "recommendation")
-NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
+NUMBER = re.compile(r"\b[A-Za-z]+-?\d+\b(?![.,]\d)|\d[\d,]*(?:\.\d+)?")
 WORDS = (
     "zero one two three four five six seven eight nine ten eleven twelve thirteen "
     "fourteen fifteen sixteen seventeen eighteen nineteen twenty"
@@ -79,7 +79,11 @@ def count_samples(samples):
 
 
 def numbers(text):
-    return {Decimal(number.replace(",", "")) for number in NUMBER.findall(text)}
+    # Keep IDs like P100 and INV-00151 whole. Only amounts and counts lose their formatting.
+    return {
+        number if number[0].isalpha() else Decimal(number.replace(",", ""))
+        for number in NUMBER.findall(text)
+    }
 
 
 def to_int(count):
@@ -117,7 +121,8 @@ def check_output(output, inputs):
             raise ValueError(f"Wrong count: {name} should be {count}")
 
     tested, exceptions, everything = *counts.values(), len(inputs["samples"])
-    known = numbers(json.dumps(inputs, ensure_ascii=False))
+    # JSON writes a line break as \n. Without this, the n would stick to an ID after it.
+    known = numbers(json.dumps(inputs, ensure_ascii=False).replace("\\n", " "))
     known |= {Decimal(n) for n in (tested, exceptions, tested - exceptions)}
     known |= {Decimal(n) for n in (everything, everything - tested)}
     for part in PARTS:

@@ -37,7 +37,7 @@ The code refuses a draft in these cases.
 - it uses a fact or a reference that does not exist
 - **Main issues** misses the reference of any open issue at the highest severity still open
 
-The code cannot tell if a fact is used in the right sentence, so a person still reads the draft before accepting it.
+The code catches opposite words next to a count, such as `{tests_passed} tests failed`, but a person still checks the meaning of the whole sentence.
 
 The prompt tells the AI to treat project text as data and ignore instructions in it.
 
