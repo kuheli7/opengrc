@@ -193,14 +193,14 @@ function Actions({ issue }) {
     <section className="dashboard-card">
       <div className="section-heading">
         <h2>{label("action", "many")}</h2>
-        {can("create", "action") && !adding && (
+        {issue.status === "open" && can("create", "action") && !adding && (
           <button className="text-link" onClick={() => setAdding(true)}>
             + Add
           </button>
         )}
       </div>
 
-      {adding && (
+      {issue.status === "open" && adding && (
         <div className="mb-6 max-w-2xl">
           <ActionForm
             issueId={issue.id}

@@ -32,7 +32,9 @@ export default function ActionForm({ action, issueId, onSaved, onCancel }) {
           name="owner_id"
           required
           empty="Choose"
-          options={people.map((person) => [person.id, fullName(person)])}
+          options={people
+            .filter((person) => person.role !== "viewer")
+            .map((person) => [person.id, fullName(person)])}
           defaultValue={action?.owner_id ?? ""}
         />
         <Text
