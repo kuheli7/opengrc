@@ -19,6 +19,17 @@ def test_editing_one_setting_keeps_the_others(api_as):
     assert changed["settings"]["labels"]["control"]["one"] == "Control"
 
 
+def test_admin_can_change_only_split_limit_and_keep_labels(api_as):
+    admin = api_as("admin")
+    labels = {"risk": {"one": "Threat", "many": "Threats"}}
+    made = admin.make("/project-types", name="Security", settings={"labels": labels})
+    path = f"/project-types/{made['id']}"
+    assert admin.patch(path, settings={"split_limit": 25000}).status_code == 200
+    saved = admin.get(path).json()["settings"]
+    assert saved["split_limit"] == "25000"
+    assert saved["labels"] == made["settings"]["labels"]
+
+
 @pytest.mark.parametrize(
     "bad",
     [
