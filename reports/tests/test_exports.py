@@ -6,7 +6,9 @@ from docx import Document
 from openpyxl import load_workbook
 
 LABELS = {
+    "project": {"one": "Audit", "many": "Audits"},
     "risk": {"one": "Threat", "many": "Threats"},
+    "test": {"one": "Check", "many": "Control tests"},
     "issue": {"one": "Finding", "many": "Findings/open"},
 }
 FIELDS = [
@@ -20,13 +22,24 @@ def full(api_as, audit):
     """The small audit, with labels, custom fields, gaps and two issues."""
     admin = api_as("admin")
     audit = audit["build"](admin, "Custom", labels=LABELS, custom_fields=FIELDS)
-    admin.patch(f"/projects/{audit['project']}", custom={"dept": "Finance"})
+    admin.patch(
+        f"/projects/{audit['project']}",
+        description="Invoice checks",
+        start_date="2026-01-01",
+        end_date="2026-03-31",
+        custom={"dept": "Finance"},
+    )
     admin.patch(f"/risks/{audit['risk']}", custom={"area": "Payments"})
     admin.make("/risks", objective_id=audit["objective"], title="Nobody checks", rating="Low")
     admin.make("/controls", project_id=audit["project"], title="Spare control")
     for title, severity in (("Small one", "Low"), ("=1+1", "Critical")):
         made = admin.make(
-            "/issues", project_id=audit["project"], title=title, severity=severity, cause="a\x0bb"
+            "/issues",
+            project_id=audit["project"],
+            test_id=audit["test"] if severity == "Critical" else None,
+            title=title,
+            severity=severity,
+            cause="a\x0bb",
         )
     owner = admin.user.pk
     due = {"owner_id": owner, "due_date": "2026-12-31"}
@@ -39,21 +52,38 @@ def test_excel(api_as, full):
     assert 'filename="payables.xlsx"' in response["Content-Disposition"]
     book = load_workbook(BytesIO(response.content))
     assert book.sheetnames == [
+        "Audit",
         "Threat and control matrix",
         "Control tests",
         "Samples",
         "Findings open",
         "Actions",
     ]
+    headings, project = book["Audit"].values
+    assert dict(zip(headings, project, strict=True)) == {
+        "Audit": "Payables",
+        "Audit type": "Custom",
+        "Status": "Planning",
+        "Dates": "2026-01-01 to 2026-03-31",
+        "Description": "Invoice checks",
+        "Department": "Finance",
+    }
     rows = list(book["Threat and control matrix"].values)
     assert rows[0][:4] == ("Objective", "Threat", "Rating", "Area")
     assert rows[1][:5] == ("Pay once", "Paid twice", "High", "Payments", "Invoice match")
     assert (rows[2][1], rows[2][4]) == ("Nobody checks", "No control")
     assert (rows[3][1], rows[3][4]) == ("No threat", "Spare control")
 
+    assert "Why no finding" in next(book["Control tests"].values)
     worst = book["Findings open"]["B2"]
     assert (worst.value, worst.data_type) == ("=1+1", "s")  # text, not a formula
     assert book["Samples"]["C2"].value == "P0001"
+    test_ref = book["Control tests"]["A2"].value
+    headings, sample = book["Samples"].values
+    assert sample[headings.index("Check ref")] == test_ref
+    headings, linked, unlinked = book["Findings open"].values
+    assert linked[headings.index("Check ref")] == test_ref
+    assert unlinked[headings.index("Check ref")] is None
 
 
 def test_word(api_as, full):
@@ -66,8 +96,48 @@ def test_word(api_as, full):
     assert findings == ["=1+1", "Small one"]
     assert "Summary" not in text  # nobody wrote one yet
     assert "Cause: ab" in text
+    test_ref = report.tables[1].rows[1].cells[0].text
+    assert text.count(f"Check ref: {test_ref}") == 1
     assert report.tables[0].rows[0].cells[1].text == "Threat"
+    assert "Why no finding" in [cell.text for cell in report.tables[1].rows[0].cells]
     assert report.tables[2].rows[1].cells[2].text == "Fix it"
+
+
+def test_custom_fields_keep_built_in_values(api_as, audit):
+    admin = api_as("admin")
+    fields = [
+        {"key": "stage", "label": "Status", "type": "text", "applies_to": "project"},
+        {"key": "grade", "label": "Severity", "type": "text", "applies_to": "issue"},
+        {"key": "score", "label": "Rating", "type": "number", "applies_to": "risk"},
+        {"key": "team", "label": "Owner", "type": "text", "applies_to": "control"},
+    ]
+    ids = audit["build"](admin, "Custom", custom_fields=fields)
+    project = ids["project"]
+    admin.patch(f"/projects/{project}", custom={"stage": "Draft"})
+    admin.patch(f"/risks/{ids['risk']}", custom={"score": 0})
+    admin.patch(f"/controls/{ids['control']}", custom={"team": "Finance"})
+    admin.make(
+        "/issues", project_id=project, title="Late", severity="High", custom={"grade": "Urgent"}
+    )
+
+    report = Document(BytesIO(admin.get(f"/projects/{project}/export.docx").content))
+    text = [p.text for p in report.paragraphs]
+    assert "Status: Planning" in text
+    assert "Status (custom): Draft" in text
+    assert "Severity: High" in text
+    assert "Severity (custom): Urgent" in text
+
+    book = load_workbook(BytesIO(admin.get(f"/projects/{project}/export.xlsx").content))
+    headings, row = book["Project"].values
+    assert row[headings.index("Status")] == "Planning"
+    assert row[headings.index("Status (custom)")] == "Draft"
+    headings, row = book["Issues"].values
+    assert row[headings.index("Severity")] == "High"
+    assert row[headings.index("Severity (custom)")] == "Urgent"
+    headings, row = book["Risk and control matrix"].values
+    assert row[headings.index("Rating")] == "High"
+    assert row[headings.index("Rating (custom)")] == 0
+    assert row[headings.index("Owner (custom)")] == "Finance"
 
 
 def test_summary_is_in_the_report(api_as, full):

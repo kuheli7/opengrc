@@ -56,19 +56,54 @@ def all_tables(user, project):
         matrix += [matrix_row(risk, control) for control in risk.controls.all() or [None]]
     matrix += [matrix_row(None, c) for c in records(Control, "owner").filter(risks=None)]
 
+    test_ref = label["test"] + " ref"
+    headings = {
+        "project": [label["project"], "Description", label["project"] + " type", "Status", "Dates"],
+        "risk": [label["objective"], label["risk"], "Rating"],
+        "control": [label["control"], "Description", "Owner"],
+        "issue": [
+            "Ref",
+            label["issue"],
+            "Severity",
+            "Status",
+            "Condition",
+            "Criteria",
+            "Cause",
+            "Effect",
+            "Recommendation",
+            test_ref,
+        ],
+    }
+    for field in settings.custom_fields:
+        kind = field.applies_to
+        names = headings[kind]
+        if kind in ("risk", "control"):
+            # Risks and controls share one sheet.
+            names = headings["risk"] + headings["control"]
+        name = field.label
+        if name in names:
+            name += " (custom)"
+        headings[kind].append(name)
+
+    dates = " to ".join(str(d) for d in (project.start_date, project.end_date) if d)
     return {
+        "project": Table(
+            label["project"],
+            headings["project"],
+            [
+                [
+                    project.name,
+                    project.description,
+                    project.type_name,
+                    project.get_status_display(),
+                    dates,
+                    *custom("project", project),
+                ]
+            ],
+        ),
         "matrix": Table(
             f"{label['risk']} and {label['control'].lower()} matrix",
-            [
-                label["objective"],
-                label["risk"],
-                "Rating",
-                *[field.label for field in fields("risk")],
-                label["control"],
-                "Description",
-                "Owner",
-                *[field.label for field in fields("control")],
-            ],
+            headings["risk"] + headings["control"],
             matrix,
         ),
         "tests": Table(
@@ -80,7 +115,7 @@ def all_tables(user, project):
                 "Tester",
                 "Result",
                 "Conclusion",
-                "Why no issue",
+                f"Why no {label['issue'].lower()}",
                 "Sign-off",
             ],
             [
@@ -101,7 +136,15 @@ def all_tables(user, project):
         ),
         "samples": Table(
             many["sample"],
-            [label["control"], "Round", label["sample"], "Description", "Result", "Notes"],
+            [
+                label["control"],
+                "Round",
+                label["sample"],
+                "Description",
+                "Result",
+                "Notes",
+                test_ref,
+            ],
             [
                 [
                     s.test.control.title,
@@ -110,24 +153,14 @@ def all_tables(user, project):
                     s.description,
                     s.get_result_display(),
                     s.notes,
+                    ref(s.test),
                 ]
                 for s in records(Sample, "test__control")
             ],
         ),
         "issues": Table(
             many["issue"],
-            [
-                "Ref",
-                label["issue"],
-                "Severity",
-                "Status",
-                "Condition",
-                "Criteria",
-                "Cause",
-                "Effect",
-                "Recommendation",
-                *[field.label for field in fields("issue")],
-            ],
+            headings["issue"],
             [
                 [
                     ref(i),
@@ -139,9 +172,10 @@ def all_tables(user, project):
                     i.cause,
                     i.effect,
                     i.recommendation,
+                    ref(i.test) if i.test_id else None,
                     *custom("issue", i),
                 ]
-                for i in _worst_first(records(Issue), settings.severities)
+                for i in _worst_first(records(Issue, "test"), settings.severities)
             ],
         ),
         "actions": Table(
