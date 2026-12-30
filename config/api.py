@@ -35,6 +35,16 @@ def read_project_type(request, pk: int):
 @router.patch("/project-types/{int:pk}", response=ProjectTypeOut)
 def edit_project_type(request, pk: int, data: PatchDict[ProjectTypeIn]):
     """Settings you leave out stay as they are. A setting you send replaces the old one."""
-    if data.get("settings"):
-        data["settings"] = {**find(request.user, ProjectType, pk).settings, **data["settings"]}
+    if data.get("settings") is not None:
+        incoming_settings = data["settings"]
+
+        incoming_settings = ProjectSettings.model_validate(incoming_settings).model_dump(
+            mode="json", exclude_unset=True
+        )
+
+        data["settings"] = {
+            **find(request.user, ProjectType, pk).settings,
+            **incoming_settings,
+        }
+
     return update(request.user, ProjectType, pk, **data)
