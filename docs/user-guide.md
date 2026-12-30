@@ -103,7 +103,7 @@ Overdue dates on open actions appear in red. Active owners with an email address
 The **Report** page shows how far the audit is. As an Admin or Project Manager, choose **Write it** under **Summary**, or **Edit** for an existing summary. **Write a draft with AI** can write the first version. Fill in **Overview**, **Main issues** and **Next steps**, then choose **Save**. To point to a record, write its reference, such as `[T1]`, `[I2]` or `[A3]`.
 
 - **Download Word** gives the audit report, with the summary after the project details.
-- **Download Excel** gives five sheets covering the risk and control matrix, tests, samples, issues and actions.
+- **Download Excel** gives six sheets covering project details, the risk and control matrix, tests, samples, issues and actions.
 
 ## History
 

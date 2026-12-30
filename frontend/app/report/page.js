@@ -62,7 +62,7 @@ export default function ReportPage() {
 
 function Summary() {
   const { can } = useUser();
-  const { project, label } = useProject();
+  const { project, label, reloadProjects } = useProject();
   const [editing, setEditing] = useState(false);
   // The project in the sidebar may be older than what someone else wrote just now.
   const latest = useApi(`/projects/${project.id}`);
@@ -96,6 +96,7 @@ function Summary() {
           onSaved={() => {
             setEditing(false);
             latest.reload();
+            reloadProjects();
           }}
           onCancel={() => setEditing(false)}
         />

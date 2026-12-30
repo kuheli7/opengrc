@@ -47,15 +47,9 @@ def word(user, project):
     page.page_width, page.page_height = page.page_height, page.page_width
 
     report.add_heading(clean(project.name), 0)
-    details = {
-        label["project"].one + " type": project.type_name,
-        "Status": project.get_status_display(),
-        "Dates": " to ".join(str(d) for d in (project.start_date, project.end_date) if d),
-    }
-    for field in project.settings.custom_fields:
-        if field.applies_to == "project":
-            details[field.label] = project.custom.get(field.key)
-    _facts(report, details)
+    # The name and description are separate paragraphs in Word.
+    details = tables["project"]
+    _facts(report, zip(details.headings[2:], details.rows[0][2:], strict=True))
     if project.description:
         report.add_paragraph(clean(project.description))
 
@@ -86,14 +80,14 @@ def word(user, project):
         report.add_paragraph("None")
     for ref, title, *values in issues.rows:
         report.add_heading(clean(f"{ref} {title}"), 2)
-        _facts(report, dict(zip(issues.headings[2:], values, strict=True)))
+        _facts(report, zip(issues.headings[2:], values, strict=True))
 
     _table(report, tables["actions"])
     return _bytes(report)
 
 
 def _facts(report, facts):
-    for name, value in facts.items():
+    for name, value in facts:
         if value not in (None, ""):
             line = report.add_paragraph()
             line.add_run(clean(f"{name}: ")).bold = True
