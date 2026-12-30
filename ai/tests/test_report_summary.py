@@ -108,6 +108,45 @@ def test_bad_replies_fail(bad):
         check_output(reply(**bad), INPUTS)
 
 
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"overview": "{tests_passed} tests failed."},
+        {"overview": "{tests_failed} tests passed."},
+        {"overview": "{tests_passed} control test FAILED."},
+        {"overview": "{tests_failed} passed."},
+        {"main_issues": "{issues_closed} issues are open [I1]."},
+        {"main_issues": "{issues_open} closed issues [I1]."},
+        {"next_steps": "{actions_done} actions are late."},
+        {"main_issues": "{issues_closed} issues remain open [I1]."},
+        {"overview": "{tests_failed} tests have passed."},
+        {"next_steps": "{actions_late} action is done."},
+    ],
+)
+def test_a_count_cannot_say_the_opposite(bad):
+    with pytest.raises(ValueError):
+        check_output(reply(**bad), INPUTS)
+
+
+def test_a_count_with_the_project_label_cannot_say_the_opposite():
+    inputs = INPUTS | {"labels": {"issue": {"one": "Finding", "many": "Findings"}}}
+    with pytest.raises(ValueError):
+        check_output(reply(main_issues="{issues_closed} Findings are open [I1]."), inputs)
+
+
+def test_each_count_goes_with_its_own_word():
+    output = reply(
+        overview="{tests_passed} tests passed and {tests_failed} failed.",
+        main_issues="{issues_open} issues are open [I1] and {issues_closed} is closed.",
+        next_steps="{actions_late} action is late and needs to be done [A1].",
+    )
+    check_output(output, INPUTS)
+
+
+def test_an_open_issue_can_have_closed_actions():
+    check_output(reply(main_issues="{issues_open} issues have closed actions [I1]."), INPUTS)
+
+
 def test_the_code_adds_missing_brackets():
     title = "Form A1 is not used"
     inputs = INPUTS | {"issues": [INPUTS["issues"][0] | {"title": title}, *INPUTS["issues"][1:]]}
