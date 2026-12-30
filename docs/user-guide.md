@@ -14,6 +14,14 @@ openGRC follows one audit from the first plan to the final report. This guide sh
 
 If your role cannot do something, the button is not shown.
 
+## Settings
+
+Only an Admin can create or edit a project type. Open **Settings**, then choose **New Project Type**, or **Edit** next to the type you want to change.
+
+You can change its name, labels, risk ratings, issue severities, testing rounds and custom fields. For CSV checks, you can also set the split limit, the split window and the grace period for leavers.
+
+When you are done, choose **Create Project Type** or **Save Changes**. Changes only apply to new projects. Existing projects keep their own copy of the settings.
+
 ## The steps of an audit
 
 1. **Project.** The Project Manager creates it from a project type. The type decides the words, rating scales, testing rounds and extra fields. The project keeps its own copy, so later changes to the type do not affect it.
