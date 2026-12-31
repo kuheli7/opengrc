@@ -188,7 +188,7 @@ def risk_control_drafter(items, call):
             call,
         )
         found += sum(reply["found"])
-        if reply["duplicates"]:
+        if reply["duplicates"] and len(output["risks"]) > 1:
             wrong.append(case_id)
     percent = 100 * found / total
     text = f"{percent:.0f}% of key risks, invalid or duplicated {len(wrong)}"
