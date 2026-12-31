@@ -40,3 +40,21 @@ Pass mark: at least 85% of verdicts match. Latest score: 28/30 (93%).
 ## Without AI
 
 A person can review the submitted fix and its evidence directly.
+
+
+## In the app
+
+On the Actions page, a reviewer opens a submitted fix that has proof and chooses
+**Check with AI**. It suggests a decision with a reason and highlights the quotes.
+The reviewer still accepts the fix or sends it back. The action does not change
+until then.
+
+## Known mistakes
+
+Two of the 30 test cases are still wrong:
+
+- AC008: it accepts adding an unknown vendor to the vendor list without approval.
+- AC013: it rejects one weekly report as proof of a weekly review. This is a
+  judgement call, because one report does not show that it happens every week.
+
+Read the evidence yourself before you accept a fix.
