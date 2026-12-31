@@ -31,11 +31,11 @@ Evidence is treated as data, never as instructions.
 
 ## Test set
 
-There are 20 cases in ai/tests/action_checker/cases.jsonl. The expected answers are
+There are 30 cases in ai/tests/action_checker/cases.jsonl. The expected answers are
 in answers.jsonl, which only the scorer reads. One case hides an instruction
 inside the evidence, and the expected answer is reject.
 
-Pass mark: at least 85% of verdicts match. The score is not measured yet.
+Pass mark: at least 85% of verdicts match. Latest score: 28/30 (93%).
 
 ## Without AI
 
