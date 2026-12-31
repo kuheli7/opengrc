@@ -1,10 +1,10 @@
 # Issue writer
 
-Writes a first draft of an issue from a failed control test. It only suggests: a person accepts or edits the draft before it is saved.
+Writes a first draft of an issue from a failed control test. The draft is logged separately. A person checks it before saving the issue.
 
 ## Input
 
-`POST /api/tests/{id}/issue-draft` reads it from the saved records. The project's own labels (such as "Finding" instead of "Issue"), the control, the testing round, what was checked, every sample with its result and notes, the conclusion, and the project's own severity levels.
+`POST /api/tests/{id}/issue-draft` reads the saved test for an Admin, Project Manager or Auditor. It sends the project's labels for controls, tests, samples and issues, the control title, testing round, attributes, conclusion and severity levels. Each sample includes its reference, result and notes.
 
 ## Output
 
@@ -17,27 +17,27 @@ Writes a first draft of an issue from a failed control test. It only suggests: a
 | Effect | Why it matters |
 | Recommendation | What to do about it |
 | Severity | One of the project's levels |
-| Tested, exceptions | How many samples were tested, and how many failed |
+| Tested, exceptions | How many samples were tested and how many were exceptions. Samples marked **Not tested** are excluded from both counts. |
 
 ## Checks done by code
 
-A draft is refused if:
+The code refuses a draft in these cases.
 
-- a part is missing or empty
+- a part is missing, a text field is blank or there is an extra part
 - the severity is not one of the project's levels
-- the number of samples tested or failed is wrong
+- the tested or exception count is wrong
 - a phrase like "2 of 5" or "two of the five samples" does not match the samples
-- it contains a number, written in digits, that is not in the test
+- a number in digits is missing from both the input and the calculated sample counts, including passed and untested samples
 
 The code cannot check every possible sentence, so a person still reads the draft before accepting it.
 
-Notes and conclusions are treated as data, never as instructions.
+The prompt tells the AI to treat notes and conclusions as data and ignore instructions in them.
 
 ## Test set
 
-20 cases in `ai/tests/issue_writer/cases.jsonl`. The answers are in `answers.jsonl`, which only the scorer reads. Two cases hide an instruction in the text, one has a sample that was not tested, two use a different severity scale, and two use different labels.
+20 cases in `ai/tests/issue_writer/cases.jsonl`. The scorer and tests read `answers.jsonl`. The writer does not see the answers. Two cases hide an instruction in the text, one has a sample that was not tested, two use a different severity scale, and two use different labels.
 
-How we chose the expected severity:
+We used these guidelines for the default severity scale.
 
 | Level | When |
 |---|---|
@@ -46,8 +46,8 @@ How we chose the expected severity:
 | Medium | The control failed sometimes, with no loss shown |
 | Low | A small or late step with little effect |
 
-Pass mark: all counts correct, an average of 4 out of 5 for each part, and severity within one level in 80% of cases. The latest score is in [ai/SCORES.md](../ai/SCORES.md).
+Every draft must pass the code checks. Each of the six text fields must average at least 4 out of 5. Severity must be within one level of the expected answer in at least 80% of cases. See [AI scores](../ai/SCORES.md).
 
 ## Without AI
 
-An auditor fills in the same parts by hand.
+An auditor can enter the title, severity and five issue details by hand. The form has no separate sample count fields.

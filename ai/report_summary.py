@@ -52,6 +52,14 @@ PROMPT = (
 PARTS = ("overview", "main_issues", "next_steps")
 PLACEHOLDER = re.compile(r"\{([^{}]*)\}")
 REFERENCE = re.compile(r"\[([^\[\]]*)\]")
+OPPOSITE = {
+    "tests_passed": "failed",
+    "tests_failed": "passed",
+    "issues_open": "closed",
+    "issues_closed": "open",
+    "actions_done": "late",
+    "actions_late": "done",
+}
 # "No one" is not a number.
 NUMBER = re.compile(rf"\d+|(?<!\bno )\b(?:{'|'.join(WORDS)})\b", re.IGNORECASE)
 # Also not a number: "one" at the end of "Issue [I1] has no action and needs one."
@@ -188,6 +196,22 @@ def check_output(output, inputs):
         text = output[part] = add_brackets(text, inputs)
         if unknown := set(PLACEHOLDER.findall(text)) - set(facts):
             raise ValueError(f"{part} uses a fact that does not exist: {min(unknown)}")
+        for match in PLACEHOLDER.finditer(text):
+            fact = match.group(1)
+            if fact not in OPPOSITE:
+                continue
+            name = fact.split("_")[0].removesuffix("s")
+            labels = inputs.get("labels", {}).get(name, {})
+            names = [name + "s?", *map(re.escape, labels.values())]
+            # Tests can "have passed", but open issues can "have closed actions".
+            verb = "is|are|remains?"
+            if name == "test":
+                names.append(r"control\s+tests?")
+                verb = "has|have"
+            noun = rf"(?:(?:{'|'.join(names)})\s+)?"
+            pattern = rf"\s+{noun}(?:(?:{verb})\s+)?{OPPOSITE[fact]}\b"
+            if re.match(pattern, text[match.end() :], re.IGNORECASE):
+                raise ValueError(f"{part} uses {fact} for {OPPOSITE[fact]}")
         if unknown := references(text) - known:
             raise ValueError(f"{part} has a wrong reference: {min(unknown)}")
         rest = REFERENCE.sub("", PLACEHOLDER.sub("", without_names(text, inputs)))
