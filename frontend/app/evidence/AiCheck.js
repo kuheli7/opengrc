@@ -54,7 +54,8 @@ export default function AiCheck({ sample, test, files, onClose }) {
     setError("");
     try {
       const lines = results.map((r) => `${r.attribute}: ${RESULTS[r.result]}`);
-      const body = { notes: [sample.notes, ...lines].filter(Boolean).join("\n") };
+            const { notes } = await api(`/samples/${sample.id}`); 
+      const body = { notes: [notes, ...lines].filter(Boolean).join("\n") }; 
       if (results.some((r) => r.result === "fail")) body.result = "exception";
       else if (results.every((r) => r.result === "pass")) body.result = "passed";
       await api(`/samples/${sample.id}`, { method: "PATCH", body });
