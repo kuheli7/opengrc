@@ -8,4 +8,4 @@
 | similar_issues | 15/15 in top 3 (100%) | 80% | PASS | none |
 | report_summary | readability 4.9/5, wrong 0 | 4/5, no wrong | PASS | none |
 | test_step_drafter | 98% good attributes, must-have in 100% | 80% and 80% | PASS | none |
-| risk_control_drafter | 100% of key risks, invalid or duplicated 1 | 70%, no duplicates, all valid | FAIL | RC015 |
+| risk_control_drafter | 95% of key risks, invalid or duplicated 0 | 70%, no duplicates, all valid | PASS | none |
