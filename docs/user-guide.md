@@ -59,9 +59,10 @@ For the demo, log in as `kestrel_project_manager`. To change roles, open your na
 
 ## Evidence
 
-1. For a separate file, open **Evidence**, write a title, choose the control test and pick a file of up to 5 MB. Choose **Upload**. Include the sample reference in the title to show which item it supports.
+1. For a separate file, open **Evidence**, write a title, choose the control test and pick a file of up to 5 MB. Choose **Upload**.
 2. **Download** saves a copy. **Replace** puts a new file in its place. **Remove** deletes the evidence record after you confirm. The history still shows that it was there.
-
+3. To link a file to one item, choose it under **Sample** when you upload. The list shows the sample for each file.
+4. **Check with AI** appears when a file has a sample and its control test lists attributes. Choose it, then **Start check**. It reads text files only, such as CSV or TXT. Check each result and its quote, then choose **Save to sample** or **Reject**.
 ## Flags
 
 1. Open **Flags** and choose the control test. Use the CSV files in `demo/output/data/`. Files you upload here are saved as evidence, so you can skip a separate upload for them.
