@@ -34,6 +34,8 @@ def test_admin_can_change_only_split_limit_and_keep_labels(api_as):
     "bad",
     [
         {"risk_ratings": ["High", "High"]},
+        {"risk_ratings": ["High", "High "]},
+        {"labels": {"risk": {"one": " ", "many": "Risks"}}},
         {"labels": {"rsk": {"one": "a", "many": "b"}}},
         {"custom_fields": [{"key": "d", "label": "D", "type": "choice", "applies_to": "risk"}]},
         {"split_limit": -1},
@@ -45,6 +47,32 @@ def test_wrong_settings_are_refused(api_as, bad):
     assert admin.post("/project-types", name="X", settings=bad).status_code == 422
     good = admin.make("/project-types", name="Y")
     assert admin.patch(f"/project-types/{good['id']}", settings=bad).status_code == 422
+
+
+@pytest.mark.parametrize("field,limit", [("risk_ratings", 50), ("severities", 50), ("rounds", 100)])
+def test_settings_fit_the_records(api_as, field, limit):
+    admin = api_as("admin")
+    value = "x" * limit
+    good = admin.make("/project-types", name="X", settings={field: [" A ", f" {value} "]})
+    assert good["settings"][field] == ["A", value]
+
+    bad = {field: ["A", value + "x"]}
+    response = admin.post("/project-types", name="Y", settings=bad)
+    assert response.status_code == 422
+    assert str(limit) in response.json()["detail"][0]["msg"]
+    assert admin.patch(f"/project-types/{good['id']}", settings=bad).status_code == 422
+
+
+def test_trim_labels_and_options(api_as):
+    admin = api_as("admin")
+    field = {"key": "area", "label": " Area ", "type": "choice", "applies_to": "risk"}
+    field["options"] = [" East ", " West "]
+    labels = {"risk": {"one": " Threat ", "many": " Threats "}}
+    settings = {"labels": labels, "custom_fields": [field]}
+    saved = admin.make("/project-types", name="X", settings=settings)["settings"]
+    assert saved["labels"]["risk"] == {"one": "Threat", "many": "Threats"}
+    assert saved["custom_fields"][0]["label"] == "Area"
+    assert saved["custom_fields"][0]["options"] == ["East", "West"]
 
 
 def test_names_are_unique_inside_one_organization_only(api_as):

@@ -2,14 +2,21 @@
 
 from datetime import date
 from decimal import Decimal
-from typing import Literal
+from typing import Annotated, Literal
 
 from django.core.exceptions import ValidationError
 from ninja import Schema
 from pydantic import ConfigDict, Field, field_validator, model_validator
 
+Text = Annotated[str, Field(min_length=1)]
+# As long as the database columns for a rating, a severity and a round.
+Level = Annotated[str, Field(min_length=1, max_length=50)]
+Round = Annotated[str, Field(min_length=1, max_length=100)]
+
 
 class Label(Schema):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     one: str = Field(min_length=1)
     many: str = Field(min_length=1)
 
@@ -27,12 +34,14 @@ DEFAULT_LABELS = {
 
 
 class CustomField(Schema):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     key: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
     label: str = Field(min_length=1)
     type: Literal["text", "number", "date", "choice"]
     applies_to: Literal["project", "risk", "control", "issue"]
     required: bool = False
-    options: list[str] = []
+    options: list[Text] = []
 
     @model_validator(mode="after")
     def choices_need_options(self):
@@ -54,13 +63,13 @@ class CustomField(Schema):
 
 
 class ProjectSettings(Schema):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     labels: dict[str, Label] = Field(default=DEFAULT_LABELS, validate_default=True)
     # Both scales go from lowest to highest.
-    risk_ratings: list[str] = Field(["Low", "Medium", "High", "Critical"], min_length=2)
-    severities: list[str] = Field(["Low", "Medium", "High", "Critical"], min_length=2)
-    rounds: list[str] = Field(["Initial testing", "Follow-up testing"], min_length=1)
+    risk_ratings: list[Level] = Field(["Low", "Medium", "High", "Critical"], min_length=2)
+    severities: list[Level] = Field(["Low", "Medium", "High", "Critical"], min_length=2)
+    rounds: list[Round] = Field(["Initial testing", "Follow-up testing"], min_length=1)
     custom_fields: list[CustomField] = []
     # Settings for the CSV checks
     split_limit: Decimal = Field(Decimal("50000"), gt=0)
