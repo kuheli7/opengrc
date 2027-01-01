@@ -19,13 +19,12 @@ import IssueStatus from "../IssueStatus";
 
 export default function IssuePage() {
   const { id } = useParams();
-  const { label } = useProject();
   const result = useApi(`/issues/${id}`);
 
   return (
     <DashboardLayout>
       <Link href="/issues" className="text-link">
-        ← All {label("issue", "many").toLowerCase()}
+        ← All {result.data?.labels.issue.many.toLowerCase() ?? "issues"}
       </Link>
       <div className="mt-5">
         <Loaded result={result}>
@@ -36,7 +35,7 @@ export default function IssuePage() {
   );
 }
 
-/** The labels and scales come from the project in the sidebar, so it has to be the right one. */
+/** The edit form and severity scale still need the project in the sidebar. */
 function InItsProject({ issue, onChange }) {
   const { project, projects, choose } = useProject();
   if (!project || project.id === issue.project_id) {
@@ -56,7 +55,7 @@ function InItsProject({ issue, onChange }) {
 
 function Issue({ issue, onChange }) {
   const { can } = useUser();
-  const { project, label } = useProject();
+  const { project } = useProject();
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState("");
   const test = useTestNames().find((t) => t.id === issue.test_id);
@@ -74,7 +73,7 @@ function Issue({ issue, onChange }) {
 
   const details = [
     ...PARTS.map(([name, title]) => [title, issue[name]]),
-    [label("test"), test?.name],
+    [issue.labels.test.one, test?.name],
     ...customFields(project?.settings, "issue").map((f) => [f.label, issue.custom[f.key]]),
   ].filter(([, value]) => value !== undefined && value !== null && value !== "");
 
@@ -141,7 +140,7 @@ function Issue({ issue, onChange }) {
 
 /** The closest issues in meaning. They can be from any project this person may see. */
 function Similar({ issue }) {
-  const { projects, label } = useProject();
+  const { projects } = useProject();
   const similar = useApi(`/issues/${issue.id}/similar`);
   const scaleOf = (row) => projects.find((p) => p.id === row.project_id)?.settings.severities;
 
@@ -149,7 +148,7 @@ function Similar({ issue }) {
     <section className="dashboard-card mt-6">
       <div className="section-heading">
         <div>
-          <h2>Similar {label("issue", "many").toLowerCase()}</h2>
+          <h2>Similar {issue.labels.issue.many.toLowerCase()}</h2>
           <p>The closest in meaning, from all your projects.</p>
         </div>
       </div>
@@ -183,7 +182,8 @@ function Similar({ issue }) {
 
 function Actions({ issue }) {
   const { can } = useUser();
-  const { label, inProject } = useProject();
+  const { inProject } = useProject();
+  const many = issue.labels.action.many;
   const { nameOf } = usePeople();
   const [adding, setAdding] = useState(false);
   const all = useApi(inProject("/actions"));
@@ -192,7 +192,7 @@ function Actions({ issue }) {
   return (
     <section className="dashboard-card">
       <div className="section-heading">
-        <h2>{label("action", "many")}</h2>
+        <h2>{many}</h2>
         {issue.status === "open" && can("create", "action") && !adding && (
           <button className="text-link" onClick={() => setAdding(true)}>
             + Add
@@ -213,7 +213,7 @@ function Actions({ issue }) {
         </div>
       )}
 
-      <Loaded result={own} empty={`No ${label("action", "many").toLowerCase()} yet.`}>
+      <Loaded result={own} empty={`No ${many.toLowerCase()} yet.`}>
         {(actions) => (
           <ul>
             {actions.map((action) => (

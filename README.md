@@ -6,7 +6,7 @@ Project -> Objectives -> Risks and Controls -> Control Tests (samples with evide
 
 You can finish a whole audit without AI, from setting up a project type in **Settings** to downloading the Word and Excel reports.
 
-The AI can draft an issue and the report summary, check a submitted fix, and show similar issues. People decide what goes into the audit. The other AI features are available through the API. See [AI scores](ai/SCORES.md).
+The AI can draft an issue and the report summary, check evidence and submitted fixes, and show similar issues. Drafts for risks, controls and test steps are in the API for now. People decide what goes into the audit. See [AI scores](ai/SCORES.md).
 
 ## Run it
 
@@ -75,6 +75,22 @@ Use Node 22. If the Docker frontend is running, stop it with `docker compose sto
     npm run dev
 
 Open http://localhost:3000. The page updates when you save a file. Before a PR, run `npm run lint` and `npm run build`.
+
+## Open source we use
+
+| Used for | Packages, model or services | Licence |
+|---|---|---|
+| Backend | Django, dj-database-url | BSD-3-Clause |
+| API and background jobs | django-ninja, django-q2 | MIT |
+| Database access | psycopg[binary] | LGPL-3.0-only |
+| Vectors in Python | pgvector | MIT |
+| Local embeddings | fastembed | Apache-2.0 |
+| Embedding model | BAAI/bge-small-en-v1.5 | MIT |
+| Excel and Word reports | openpyxl, python-docx | MIT |
+| Frontend | next, react, react-dom, tailwindcss, @tailwindcss/turbopack | MIT |
+| Frontend checks | eslint, eslint-config-next | MIT |
+| Database | PostgreSQL, pgvector extension | PostgreSQL License |
+| Test inbox | Mailpit | MIT |
 
 ## Folders
 

@@ -2,11 +2,14 @@ from io import BytesIO
 
 import pytest
 from django.apps import apps
+from django.core.files.uploadedfile import SimpleUploadedFile
 from docx import Document
 from openpyxl import load_workbook
 
 from accounts import permissions, services
+from ai.models import Suggestion
 from audits.models import ControlTest, Sample, SignOff
+from evidence.models import Flag
 
 
 @pytest.fixture
@@ -90,14 +93,47 @@ def test_another_organization_gets_not_found(tested, api_as, pm):
 # Rule 2: a change cancels the sign-off
 
 
-@pytest.mark.parametrize("change", ["result", "conclusion", "sample", "new sample", "delete"])
-def test_change_cancels_the_sign_off_and_keeps_it(tested, auditor, pm, change, monkeypatch):
+@pytest.mark.parametrize(
+    "change",
+    [
+        "result",
+        "conclusion",
+        "steps",
+        "attributes",
+        "evidence",
+        "flag",
+        "sample",
+        "new sample",
+        "delete",
+    ],
+)
+def test_change_cancels_the_sign_off_and_keeps_it(
+    tested, auditor, pm, change, monkeypatch, settings, tmp_path
+):
     first = sign(pm, tested).json()["id"]
     test, sample = f"/tests/{tested['test']}", f"/samples/{tested['sample']}"
     if change == "result":
         auditor.patch(test, result="failed", no_issue_reason="Known")
     elif change == "conclusion":
         auditor.patch(test, conclusion="Changed")
+    elif change == "steps":
+        assert auditor.patch(test, steps="Check approval").status_code == 200
+    elif change == "attributes":
+        assert auditor.patch(test, attributes=["Approved"]).status_code == 200
+    elif change == "evidence":
+        settings.MEDIA_ROOT = tmp_path
+        file = SimpleUploadedFile("log.txt", b"Approved")
+        data = {"test_id": tested["test"], "title": "Log", "file": file}
+        assert auditor.client.post("/api/evidence", data).status_code == 201
+    elif change == "flag":
+        flag = Flag.objects.create(
+            organization=auditor.user.organization,
+            test_id=tested["test"],
+            check_name="duplicate",
+            records=["P0001", "P0002"],
+            reason="Same invoice",
+        )
+        assert auditor.post(f"/flags/{flag.pk}/review", status="confirmed").status_code == 200
     elif change == "sample":
         auditor.patch(sample, notes="Changed")
     elif change == "new sample":
@@ -115,6 +151,25 @@ def test_change_cancels_the_sign_off_and_keeps_it(tested, auditor, pm, change, m
 
     assert sign(pm, tested).status_code == 201
     assert SignOff.objects.count() == 2
+
+
+def test_only_saving_evidence_advice_to_the_sample_cancels_sign_off(tested, auditor, pm):
+    assert sign(pm, tested).status_code == 201
+    row = {"attribute": "Approved", "result": "fail", "quote": "Denied", "reason": "Refused"}
+    draft = Suggestion.objects.create(
+        organization=auditor.user.organization,
+        created_by=auditor.user,
+        feature="evidence_checker",
+        inputs={"attributes": ["Approved"], "evidence": "Denied"},
+        output={"results": [row]},
+    )
+    assert SignOff.objects.get().invalidated_at is None
+    review = auditor.post(f"/ai/drafts/{draft.pk}/review", accept=True)
+    assert review.json()["status"] == "accepted"
+    assert SignOff.objects.get().invalidated_at is None
+
+    assert auditor.patch(f"/samples/{tested['sample']}", result="exception").status_code == 200
+    assert SignOff.objects.get().invalidated_at is not None
 
 
 def test_refused_or_empty_changes_keep_the_sign_off(tested, auditor, pm):
