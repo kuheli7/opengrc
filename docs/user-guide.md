@@ -54,7 +54,7 @@ For the demo, log in as `kestrel_project_manager`. To change roles, open your na
 
 ## Control tests
 
-1. Open **Control tests** and choose **+ New control test**. Pick the control, **Initial testing** and `kestrel_auditor` as the tester. Describe the steps and list the attributes to check, one per line. Leave the result at **Not concluded** and choose **Save**.
+1. Open **Control tests** and choose **+ New control test**. Pick the control, **Initial testing** and Priya Nair (the demo auditor) as the tester. Describe the steps and list the attributes to check, one per line. Leave the result at **Not concluded** and choose **Save**.
 2. Choose **View samples**, then **+ Add sample** for each item you check. Enter a reference, mark it **Passed** or **Exception**, add notes and choose **Save**. For the demo, mark `INV-00151` as **Exception**. In `demo/output/data/payments.csv`, `P0151` and `P0152` show two payments for that invoice.
 
 ## Evidence
@@ -63,6 +63,7 @@ For the demo, log in as `kestrel_project_manager`. To change roles, open your na
 2. **Download** saves a copy. **Replace** puts a new file in its place. **Remove** deletes the evidence record after you confirm. The history still shows that it was there.
 3. To link a file to one item, choose it under **Sample** when you upload. The list shows the sample for each file.
 4. **Check with AI** appears when a file has a sample and its control test lists attributes. Choose it, then **Start check**. It reads text files only, such as CSV or TXT. Check each result and its quote, then choose **Save to sample** or **Reject**.
+
 ## Flags
 
 1. Open **Flags** and choose the control test. Use the CSV files in `demo/output/data/`. Files you upload here are saved as evidence, so you can skip a separate upload for them.
@@ -74,7 +75,7 @@ For the demo, log in as `kestrel_project_manager`. To change roles, open your na
 
 1. Open **Issues** and choose **+ New issue**. Select the failed control test so the issue counts for sign-off. **Write a draft with AI** can fill in a new issue from a failed test.
 2. Fill in the title, severity and any required custom fields. For the demo, use "Invoice paid twice" and **High**. The condition, criteria, cause, effect and recommendation can wait. Choose **Save** to open the issue.
-3. Under **Actions**, choose **+ Add**. Enter "Block duplicate invoice numbers", pick `kestrel_business_user`, set a due date and choose **Save**.
+3. Under **Actions**, choose **+ Add**. Enter "Block duplicate invoice numbers", pick Neha Kapoor (the demo Business User), set a due date and choose **Save**.
 
 **Similar issues** shows up to three matches from projects you can see. It compares titles and conditions. Choose a title to read the issue. If prompted, choose **Switch to that project**. Select "Invoice audit" again before continuing.
 

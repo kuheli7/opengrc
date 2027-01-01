@@ -22,13 +22,13 @@ On a fresh database you should see `Both companies loaded`. The example CSV file
 
 Open http://localhost:3000 and log in as `kestrel_project_manager` to follow the [user guide](docs/user-guide.md). The password is `demo-pass-2026` for all demo users.
 
-| User | Role | Company |
-|---|---|---|
-| `kestrel_admin` | Admin | Kestrel Supply Co. |
-| `kestrel_project_manager` | Project Manager | Kestrel Supply Co. |
-| `kestrel_auditor` | Auditor | Kestrel Supply Co. |
-| `kestrel_viewer` | Viewer | Kestrel Supply Co. |
-| `kestrel_business_user` | Business User | Kestrel Supply Co. |
+| Log in as | Name | Role | Company |
+|---|---|---|---|
+| `kestrel_admin` | Asha Menon | Admin | Kestrel Supply Co. |
+| `kestrel_project_manager` | Rahul Verma | Project Manager | Kestrel Supply Co. |
+| `kestrel_auditor` | Priya Nair | Auditor | Kestrel Supply Co. |
+| `kestrel_viewer` | Sanjay Iyer | Viewer | Kestrel Supply Co. |
+| `kestrel_business_user` | Neha Kapoor | Business User | Kestrel Supply Co. |
 
 The second company, Blue Heron Clinics, uses `blueheron_` in place of `kestrel_`. Neither company can see the other's data.
 
