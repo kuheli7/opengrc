@@ -91,6 +91,7 @@ def add_issues(users, test):
         if stage == "done":
             review_fix(manager, action.pk, True)
 
+
 NAMES = {
     "kestrel": {
         User.Role.ADMIN: "Asha Menon",
@@ -107,6 +108,7 @@ NAMES = {
         User.Role.BUSINESS_USER: "Omar Khan",
     },
 }
+
 
 def add_company(short, name):
     organization = Organization.objects.create(name=name)
