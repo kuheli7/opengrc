@@ -9,6 +9,7 @@ import { useApi } from "../../lib/useApi";
 
 import RiskForm from "./RiskForm";
 import ControlForm from "./ControlForm";
+import AiRiskControlDraft from "./AiRiskControlDraft";
 
 export default function RisksControlsPage() {
   const { project, label, inProject } = useProject();
@@ -31,6 +32,8 @@ export default function RisksControlsPage() {
 
   const [addingControl, setAddingControl] = useState(false);
   const [editingControl, setEditingControl] = useState(null);
+
+  const [addingAiDraft, setAddingAiDraft] = useState(false);
 
   const riskOne = label("risk").toLowerCase();
   const riskMany = label("risk", "many");
@@ -63,6 +66,12 @@ export default function RisksControlsPage() {
     controls.reload();
   }
 
+  function handleAiSaved() {
+    setAddingAiDraft(false);
+    risks.reload();
+    controls.reload();
+  }
+
   return (
     <DashboardLayout>
       <div className="dashboard-header">
@@ -83,6 +92,7 @@ export default function RisksControlsPage() {
         </section>
       ) : (
         <>
+          {/* RISKS SECTION */}
           <section className="dashboard-card mb-6">
             <div className="section-heading">
               <div>
@@ -92,20 +102,87 @@ export default function RisksControlsPage() {
                 </p>
               </div>
 
-              {can("create", "risk") && !addingRisk && !editingRisk && (
-                <button
-                  className="primary-button"
-                  onClick={() => {
-                    setAddingRisk(true);
-                    setAddingControl(false);
-                    setEditingControl(null);
-                  }}
-                >
-                  + New {riskOne}
-                </button>
-              )}
+              <div className="flex flex-wrap gap-2">
+                {can("create", "risk") &&
+                  !addingRisk &&
+                  !editingRisk &&
+                  !addingAiDraft && (
+                    <button
+                      type="button"
+                      className="primary-button"
+                      onClick={() => {
+                        setAddingRisk(true);
+                        setAddingControl(false);
+                        setEditingControl(null);
+                      }}
+                    >
+                      + New {riskOne}
+                    </button>
+                  )}
+              </div>
             </div>
 
+            {/* AI GENERATOR CLICKABLE CARD */}
+            {can("create", "risk") &&
+              can("create", "control") &&
+              !addingAiDraft &&
+              !addingRisk &&
+              !editingRisk &&
+              !addingControl &&
+              !editingControl && (
+                <button
+                  type="button"
+                  onClick={() => setAddingAiDraft(true)}
+                  className="group mb-6 flex w-full items-center justify-between gap-4 rounded-xl border-2 border-[var(--border)] bg-[var(--surface)] p-5 text-left transition-all duration-200 hover:border-[var(--accent)] hover:shadow-md"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--background)] text-2xl">
+                      ✨
+                    </div>
+
+                    <div>
+                      <h3 className="text-base font-bold">
+                        AI Risk & Control Generator
+                      </h3>
+
+                      <p className="mt-1 text-sm text-[var(--text-muted)]">
+                        Generate audit risks and related controls
+                        automatically using AI.
+                      </p>
+
+                      <span className="mt-3 inline-flex items-center rounded-md bg-[var(--background)] px-3 py-1.5 text-sm font-semibold text-[var(--accent)]">
+                        Open AI Generator →
+                      </span>
+                    </div>
+                  </div>
+
+                  <span className="hidden text-2xl text-[var(--accent)] transition-transform group-hover:translate-x-1 sm:block">
+                    →
+                  </span>
+                </button>
+              )}
+
+            {/* AI GENERATOR COMPONENT */}
+            {addingAiDraft && (
+              <div className="mb-6">
+                <Loaded
+                  result={objectives}
+                  empty="Create an objective before generating AI risks."
+                >
+                  {(rows) => (
+                    <AiRiskControlDraft
+                      project={project}
+                      objectives={rows}
+                      existingRisks={risks.data ?? []}
+                      onSaved={handleAiSaved}
+                      onCancel={() => setAddingAiDraft(false)}
+                    />
+                  )}
+                </Loaded>
+              </div>
+            )}
+
+            {/* MANUAL RISK FORM */}
             {(addingRisk || editingRisk) && (
               <div className="mb-6 rounded-lg border border-[var(--border)] p-4">
                 <h3 className="mb-4 font-semibold">
@@ -133,6 +210,7 @@ export default function RisksControlsPage() {
               </div>
             )}
 
+            {/* EXISTING RISKS */}
             <Loaded result={risks} empty={`No ${riskMany.toLowerCase()} yet.`}>
               {(rows) => (
                 <div className="flex flex-col gap-4">
@@ -175,6 +253,7 @@ export default function RisksControlsPage() {
                             onClick={() => {
                               setAddingRisk(false);
                               setAddingControl(false);
+                              setAddingAiDraft(false);
                               setEditingControl(null);
                               setEditingRisk(risk);
                             }}
@@ -190,6 +269,7 @@ export default function RisksControlsPage() {
             </Loaded>
           </section>
 
+          {/* CONTROLS SECTION */}
           <section className="dashboard-card">
             <div className="section-heading">
               <div>
@@ -201,7 +281,8 @@ export default function RisksControlsPage() {
 
               {can("create", "control") &&
                 !addingControl &&
-                !editingControl && (
+                !editingControl &&
+                !addingAiDraft && (
                   <button
                     className="primary-button"
                     onClick={() => {
@@ -216,6 +297,7 @@ export default function RisksControlsPage() {
                 )}
             </div>
 
+            {/* MANUAL CONTROL FORM */}
             {(addingControl || editingControl) && (
               <div className="mb-6 rounded-lg border border-[var(--border)] p-4">
                 <h3 className="mb-4 font-semibold">
@@ -245,6 +327,7 @@ export default function RisksControlsPage() {
               </div>
             )}
 
+            {/* EXISTING CONTROLS */}
             <Loaded
               result={controls}
               empty={`No ${controlMany.toLowerCase()} yet.`}
@@ -290,6 +373,7 @@ export default function RisksControlsPage() {
                                 setAddingControl(false);
                                 setEditingControl(control);
                                 setAddingRisk(false);
+                                setAddingAiDraft(false);
                                 setEditingRisk(null);
                               }}
                             >
