@@ -92,11 +92,31 @@ def add_issues(users, test):
             review_fix(manager, action.pk, True)
 
 
+NAMES = {
+    "kestrel": {
+        User.Role.ADMIN: "Asha Menon",
+        User.Role.PROJECT_MANAGER: "Rahul Verma",
+        User.Role.AUDITOR: "Priya Nair",
+        User.Role.VIEWER: "Sanjay Iyer",
+        User.Role.BUSINESS_USER: "Neha Kapoor",
+    },
+    "blueheron": {
+        User.Role.ADMIN: "Daniel Brooks",
+        User.Role.PROJECT_MANAGER: "Maria Lopez",
+        User.Role.AUDITOR: "Kevin Shah",
+        User.Role.VIEWER: "Anita Rao",
+        User.Role.BUSINESS_USER: "Omar Khan",
+    },
+}
+
+
 def add_company(short, name):
     organization = Organization.objects.create(name=name)
     users = {
         role: User.objects.create_user(
             f"{short}_{role}",
+            first_name=NAMES[short][role].split()[0],
+            last_name=NAMES[short][role].split()[1],
             email=f"{short}_{role}@example.com",
             password=PASSWORD,
             organization=organization,
