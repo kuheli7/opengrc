@@ -52,10 +52,14 @@ For the demo, log in as `kestrel_project_manager`. To change roles, open your na
 3. Open **Risks & Controls** and choose **+ New risk**. Enter "Duplicate payments", select the objective and a risk rating, then choose **Create Risk**.
 4. Choose **+ New control**. Enter "Check invoice numbers before payment", tick the risk under **Linked risks** and choose **Create Control**.
 
+**Open AI Generator** can draft risks with controls for one objective. Choose the objective and **Generate AI Draft**, then check and change the text. **Approve Draft** only confirms it. Nothing is added until you choose **Create Risks & Controls**.
+
 ## Control tests
 
 1. Open **Control tests** and choose **+ New control test**. Pick the control, **Initial testing** and Priya Nair (the demo auditor) as the tester. Describe the steps and list the attributes to check, one per line. Leave the result at **Not concluded** and choose **Save**.
 2. Choose **View samples**, then **+ Add sample** for each item you check. Enter a reference, mark it **Passed** or **Exception**, add notes and choose **Save**. For the demo, mark `INV-00151` as **Exception**. In `demo/output/data/payments.csv`, `P0151` and `P0152` show two payments for that invoice.
+
+In the test form, **AI Draft Testing Steps** suggests the steps and attributes for the control you picked. Check them and choose **Accept AI Draft** to put them in the form, in place of any steps and attributes already there. Then choose **Save**.
 
 ## Evidence
 
@@ -87,7 +91,7 @@ An Admin can also sign off as an override. The assigned tester and anyone who ch
 
 ## AI drafts
 
-An AI draft is only a suggestion. Read every part, change what is wrong, then choose **Save**. The run is logged even if you discard the draft. **Clear draft** or **Go back to the old text** restores the form.
+An AI draft is only a suggestion. Read every part and change what is wrong before you save it. The run is logged even if you discard the draft. In an issue or the report summary, **Clear draft** or **Go back to the old text** restores the form. For risks, controls and test steps, choose **Reject Draft**.
 
 If the AI is not available, the page says why, and you write the text yourself.
 
