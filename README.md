@@ -22,13 +22,13 @@ On a fresh database you should see `Both companies loaded`. The example CSV file
 
 Open http://localhost:3000 and log in as `kestrel_project_manager` to follow the [user guide](docs/user-guide.md). The password is `demo-pass-2026` for all demo users.
 
-| User | Role | Company |
-|---|---|---|
-| `kestrel_admin` | Admin | Kestrel Supply Co. |
-| `kestrel_project_manager` | Project Manager | Kestrel Supply Co. |
-| `kestrel_auditor` | Auditor | Kestrel Supply Co. |
-| `kestrel_viewer` | Viewer | Kestrel Supply Co. |
-| `kestrel_business_user` | Business User | Kestrel Supply Co. |
+| Log in as | Name | Role | Company |
+|---|---|---|---|
+| `kestrel_admin` | Asha Menon | Admin | Kestrel Supply Co. |
+| `kestrel_project_manager` | Rahul Verma | Project Manager | Kestrel Supply Co. |
+| `kestrel_auditor` | Priya Nair | Auditor | Kestrel Supply Co. |
+| `kestrel_viewer` | Sanjay Iyer | Viewer | Kestrel Supply Co. |
+| `kestrel_business_user` | Neha Kapoor | Business User | Kestrel Supply Co. |
 
 The second company, Blue Heron Clinics, uses `blueheron_` in place of `kestrel_`. Neither company can see the other's data.
 
@@ -53,7 +53,7 @@ Create a login for the admin page with `docker compose exec web python manage.py
 - [CSV checks](docs/csv-checks.md): the 6 checks and the files they need
 - [API guide](docs/api.md): how the screens call Django
 - AI features: [evidence checker](docs/evidence-checker.md), [issue writer](docs/issue-writer.md), [action checker](docs/action-checker.md), [report summary](docs/report-summary.md), [similar past issues](docs/similar-issues.md), and the [scores](ai/SCORES.md)
-- Architecture: [diagram](docs/architecture.drawio), opens in draw.io
+- [Architecture](docs/architecture.md): the parts, the safety rules and how the AI works. The [full diagram](docs/architecture.drawio) opens in draw.io
 
 ## Before you open a PR
 
