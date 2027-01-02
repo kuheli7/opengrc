@@ -53,7 +53,7 @@ Create a login for the admin page with `docker compose exec web python manage.py
 - [CSV checks](docs/csv-checks.md): the 6 checks and the files they need
 - [API guide](docs/api.md): how the screens call Django
 - AI features: [evidence checker](docs/evidence-checker.md), [issue writer](docs/issue-writer.md), [action checker](docs/action-checker.md), [report summary](docs/report-summary.md), [similar past issues](docs/similar-issues.md), and the [scores](ai/SCORES.md)
-- Architecture: [diagram](docs/architecture.drawio), opens in draw.io
+- [Architecture](docs/architecture.md): the parts, the safety rules and how the AI works. The [full diagram](docs/architecture.drawio) opens in draw.io
 
 ## Before you open a PR
 
