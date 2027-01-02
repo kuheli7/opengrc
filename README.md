@@ -6,7 +6,7 @@ Project -> Objectives -> Risks and Controls -> Control Tests (samples with evide
 
 You can finish a whole audit without AI, from setting up a project type in **Settings** to downloading the Word and Excel reports.
 
-The AI can draft an issue and the report summary, check evidence and submitted fixes, and show similar issues. Drafts for risks, controls and test steps are in the API for now. People decide what goes into the audit. See [AI scores](ai/SCORES.md).
+The AI can draft risks with controls, test steps, issues and the report summary. It can also check evidence and submitted fixes, and show similar issues. People decide what goes into the audit. See [AI scores](ai/SCORES.md).
 
 ## Run it
 
@@ -52,7 +52,7 @@ Create a login for the admin page with `docker compose exec web python manage.py
 - [Audit rules](docs/rules.md): sign-offs and project settings
 - [CSV checks](docs/csv-checks.md): the 6 checks and the files they need
 - [API guide](docs/api.md): how the screens call Django
-- AI features: [evidence checker](docs/evidence-checker.md), [issue writer](docs/issue-writer.md), [action checker](docs/action-checker.md), [report summary](docs/report-summary.md), [similar past issues](docs/similar-issues.md), and the [scores](ai/SCORES.md)
+- AI features: [risk and control drafter](docs/risk-control-drafter.md), [test step drafter](docs/test-step-drafter.md), [evidence checker](docs/evidence-checker.md), [issue writer](docs/issue-writer.md), [action checker](docs/action-checker.md), [report summary](docs/report-summary.md), [similar past issues](docs/similar-issues.md), and the [scores](ai/SCORES.md)
 - [Architecture](docs/architecture.md): the parts, the safety rules and how the AI works. The [full diagram](docs/architecture.drawio) opens in draw.io
 
 ## Before you open a PR
